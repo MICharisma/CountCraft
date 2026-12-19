@@ -21,32 +21,34 @@ struct FactCell: View {
                 .background(backgroundColor)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
-            if let last = status?.lastWasCorrect {
-                Image(systemName: last ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(last ? .green : .red)
+            if let correct = status?.lastWasCorrect {
+                Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle((correct ? Color.green : .red).mix(with: .primary, by: 0.28))
+                    .padding(2)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if status?.isMastered == true {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.orange.mix(with: .primary, by: 0.2))
                     .padding(2)
             }
         }
     }
 
     private var backgroundColor: Color {
-        guard isInteractive else {
+        guard isInteractive, let status, let correct = status.lastWasCorrect else {
             return Color(.secondarySystemBackground)
         }
-
-        if status?.isMastered == true {
-            return Color.green.opacity(0.25)
-        }
-        if status?.lastWasCorrect == false {
-            return Color.red.opacity(0.2)
-        }
-        return Color(.secondarySystemBackground)
+        guard correct else { return .red.opacity(0.2) }
+        return .green.opacity(status.isMastered ? 0.36 : 0.2)
     }
 
     private var badgeAlignment: Alignment {
-        guard let correctCount = status?.correct else { return .topTrailing }
-        switch correctCount % 4 {
+        guard let status, !status.isMastered else { return .bottomTrailing }
+        switch status.correct % 4 {
         case 1:
             return .bottomTrailing
         case 2:

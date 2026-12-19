@@ -24,7 +24,7 @@ struct TablePracticeProgressView: View {
             Divider()
             ProgressBadge(title: "Accuracy", value: "\(accuracy)%")
             Divider()
-            ProgressBadge(title: "Mastered", value: "\(mastered)/\(totalFacts)")
+            ProgressBadge(title: "\(Image(systemName: "star.fill")) Mastered", value: "\(mastered)/\(totalFacts)")
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)

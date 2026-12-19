@@ -66,6 +66,31 @@ struct CountCraftTests {
         #expect(stats.lastWasCorrect == true)
     }
 
+    @Test func practiceFeedbackSeparatesTheLastAnswerFromMastery() {
+        var stats = FactStats()
+        let fact = MathFact(a: 4, b: 6)
+        func feedback() -> String {
+            let label = TablePracticeGridView.cellLabel(for: .addition, fact: fact, stats: stats, answersShown: false)
+            return TablePracticeGridView.accessibleAnswer(label, stats: stats)
+        }
+
+        #expect(feedback() == "Unanswered")
+        stats.add(guess: makeGuess(correct: true))
+        #expect(feedback() == "10, Correct")
+        for _ in 0..<3 {
+            stats.add(guess: makeGuess(correct: true))
+        }
+        #expect(!stats.isMastered)
+
+        // Four out of five earns mastery even when the fifth answer is wrong.
+        stats.add(guess: makeGuess(correct: false))
+        #expect(feedback() == "Last answer incorrect, Mastered")
+        stats.add(guess: makeGuess(correct: true))
+        #expect(feedback() == "10, Correct, Mastered")
+        stats.add(guess: makeGuess(correct: false))
+        #expect(feedback() == "Last answer incorrect")
+    }
+
     @Test func multipleChoiceOptionsIncludeAnswer() {
         let fact = MathFact(a: 4, b: 5)
         let options = PracticeMath.multipleChoiceOptions(

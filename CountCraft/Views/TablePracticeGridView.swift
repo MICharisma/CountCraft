@@ -31,7 +31,7 @@ struct TablePracticeGridView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(accessibleFact(fact))
-            .accessibilityValue(accessibleAnswer(label, stats: stats))
+            .accessibilityValue(Self.accessibleAnswer(label, stats: stats))
             .accessibilityHint(answersShown ? "Show explanation" : "Enter an answer")
         }
     }
@@ -44,11 +44,13 @@ struct TablePracticeGridView: View {
         return NumberFormatting.string(from: answer).count
     }
 
-    private func accessibleAnswer(_ label: String, stats: FactStats?) -> String {
-        if label == "?" {
-            return stats?.lastWasCorrect == false ? "Last answer incorrect" : "Unanswered"
+    static func accessibleAnswer(_ label: String, stats: FactStats?) -> String {
+        guard let stats, let correct = stats.lastWasCorrect else {
+            return label == "?" ? "Unanswered" : label
         }
-        return label
+        let result = correct ? "Correct" : "Last answer incorrect"
+        let answer = label == "?" ? result : "\(label), \(result)"
+        return stats.isMastered ? "\(answer), Mastered" : answer
     }
 
     private func accessibleFact(_ fact: MathFact) -> String {
