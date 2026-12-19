@@ -48,6 +48,16 @@ struct Fraction: Equatable {
     var formatted: String {
         "\(NumberFormatting.string(from: numerator))/\(NumberFormatting.string(from: denominator))"
     }
+
+    /// Express the less likely outcome as 1 in N, then complement it if needed.
+    var simpleApproximation: Fraction {
+        guard numerator > 0, numerator < denominator else { return self }
+        let complement = denominator - numerator
+        var reciprocal = denominator / min(numerator, complement)
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &reciprocal, 0, .plain)
+        return Fraction(numerator: numerator > complement ? rounded - 1 : 1, denominator: rounded)
+    }
 }
 
 struct Probability {

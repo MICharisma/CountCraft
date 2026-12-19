@@ -333,7 +333,7 @@ struct ProbabilityExplanationSheet: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Approximation")
                             .font(.headline)
-                        Text("≈ \(approximationText)")
+                        Text("≈ \(fraction.simpleApproximation.formatted)")
                             .font(numberStyle.font(size: 18, weight: .semibold))
                             .foregroundColor(.secondary)
                     }
@@ -425,13 +425,6 @@ struct ProbabilityExplanationSheet: View {
         return result
     }
 
-    private var approximationText: String {
-        let approximation = approximateFraction(value: fraction.value)
-        let numerator = NumberFormatting.string(from: approximation.numerator)
-        let denominator = NumberFormatting.string(from: approximation.denominator)
-        return "\(numerator)/\(denominator)"
-    }
-
     private var expandedLine: AttributedString? {
         guard cell.threshold <= cell.trials else { return nil }
         var result = AttributedString("")
@@ -483,24 +476,6 @@ struct ProbabilityExplanationSheet: View {
             result *= baseDecimal
         }
         return result
-    }
-
-    private func approximateFraction(value: Double) -> (numerator: Int, denominator: Int) {
-        guard value > 0 else { return (0, 1) }
-        guard value < 1 else { return (1, 1) }
-
-        let unitDenominator = max(1, Int(round(1.0 / value)))
-        let unitValue = 1.0 / Double(unitDenominator)
-        let complementDenominator = max(1, Int(round(1.0 / (1.0 - value))))
-        let complementValue = 1.0 - 1.0 / Double(complementDenominator)
-
-        let unitError = abs(unitValue - value)
-        let complementError = abs(complementValue - value)
-
-        if complementError < unitError {
-            return (max(complementDenominator - 1, 0), complementDenominator)
-        }
-        return (1, unitDenominator)
     }
 
     private var canJumpToExponent: Bool {

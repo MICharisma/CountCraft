@@ -9,21 +9,37 @@ import Foundation
 import Combine
 
 final class ReviewGuessesViewModel: ObservableObject {
+    static let operandBounds = OperationType.allCases.reduce(OperationType.addition.operandRange) { bounds, operation in
+        let range = operation.operandRange
+        return min(bounds.lowerBound, range.lowerBound)...max(bounds.upperBound, range.upperBound)
+    }
+
     @Published var guesses: [PracticeGuess]
     @Published var dateFilter: ReviewDateFilter = .all
     @Published var correctnessFilter: CorrectnessFilter = .all
     @Published var onlyFirstTime = false
     @Published var operationFilter: OperationFilter = .all
-    @Published var operandMinA = 0
-    @Published var operandMaxA = 12
-    @Published var operandMinB = 0
-    @Published var operandMaxB = 12
+    @Published var operandMinA = operandBounds.lowerBound
+    @Published var operandMaxA = operandBounds.upperBound
+    @Published var operandMinB = operandBounds.lowerBound
+    @Published var operandMaxB = operandBounds.upperBound
     @Published var activeOperandFilter: OperandFilter?
     @Published var recentFilter: RecentFilter = .all
     @Published var sortDescriptors: [SortDescriptor] = []
 
     init(guesses: [PracticeGuess]) {
         self.guesses = guesses
+    }
+
+    func resetOperandFilter(_ filter: OperandFilter) {
+        switch filter {
+        case .a:
+            operandMinA = Self.operandBounds.lowerBound
+            operandMaxA = Self.operandBounds.upperBound
+        case .b:
+            operandMinB = Self.operandBounds.lowerBound
+            operandMaxB = Self.operandBounds.upperBound
+        }
     }
 
     var filteredGuesses: [PracticeGuess] {

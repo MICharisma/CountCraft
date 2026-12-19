@@ -23,14 +23,18 @@ struct GuessFreeEntryView: View {
                 }
             }
             .font(numberStyle.font(size: 34, weight: .semibold))
-            .frame(width: 140, height: 56)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: 340)
+            .frame(height: 56)
             .background(Color(.secondarySystemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .numberBorder(entryBorderColor, cornerRadius: 12)
 
             GuessKeypadView(
                 numberStyle: numberStyle,
-                onDigit: appendDigit,
+                onDigit: { entryText = Self.appending($0, to: entryText) },
                 onDelete: {
                     if !entryText.isEmpty {
                         entryText.removeLast()
@@ -59,8 +63,8 @@ struct GuessFreeEntryView: View {
         return numberStyle.borderColor(for: value)
     }
 
-    private func appendDigit(_ digit: Int) {
-        guard entryText.count < 3 else { return }
-        entryText.append(String(digit))
+    static func appending(_ digit: Int, to text: String) -> String {
+        let candidate = text == "0" ? String(digit) : text + String(digit)
+        return Int(candidate) == nil ? text : candidate
     }
 }

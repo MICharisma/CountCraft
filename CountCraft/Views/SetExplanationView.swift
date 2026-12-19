@@ -33,9 +33,10 @@ struct SetExplanationView: View {
                 SetSubsetTileView(values: [], numberStyle: numberStyle)
                     .frame(maxWidth: .infinity, alignment: .center)
             } else {
+                let subsets = displayedSubsets
                 SetSubsetListView(
-                    subsets: displayedSubsets,
-                    remainingCount: remainingCount,
+                    subsets: subsets,
+                    remainingCount: totalCount - subsets.count,
                     numberStyle: numberStyle,
                     maxHeight: listMaxHeight
                 )
@@ -56,9 +57,5 @@ struct SetExplanationView: View {
     private var displayedSubsets: [[Int]] {
         let elements = Array(0...max(maxElement, 0))
         return Combinatorics.combinations(of: elements, choose: setSize, limit: displayLimit)
-    }
-
-    private var remainingCount: Int {
-        max(totalCount - displayedSubsets.count, 0)
     }
 }

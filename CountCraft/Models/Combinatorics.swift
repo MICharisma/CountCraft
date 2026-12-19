@@ -35,24 +35,17 @@ struct Combinatorics {
     }
 
     static func combinations(of elements: [Int], choose k: Int, limit: Int) -> [[Int]] {
-        guard k >= 0 else { return [] }
-        if k == 0 {
-            return [[]]
-        }
-        guard k <= elements.count else { return [] }
+        guard k >= 0, k <= elements.count, limit > 0 else { return [] }
         var results: [[Int]] = []
         var current: [Int] = []
 
         func backtrack(start: Int, remaining: Int) {
-            guard results.count < limit else { return }
             if remaining == 0 {
                 results.append(current)
                 return
             }
-            if start >= elements.count {
-                return
-            }
-            for index in start..<elements.count {
+            // Leave enough elements after this choice to finish the subset.
+            for index in start...(elements.count - remaining) {
                 if results.count >= limit {
                     return
                 }

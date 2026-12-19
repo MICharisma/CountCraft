@@ -85,25 +85,21 @@ struct ReviewGuessesView: View {
     }
 
     private func operandFilterSheet(for filter: OperandFilter) -> some View {
-        NavigationStack {
+        let lower = filter == .a ? $viewModel.operandMinA : $viewModel.operandMinB
+        let upper = filter == .a ? $viewModel.operandMaxA : $viewModel.operandMaxB
+        return NavigationStack {
             VStack(spacing: 20) {
                 RangeSlider(
                     label: filter == .a ? "A:" : "B:",
-                    lowerValue: filter == .a ? $viewModel.operandMinA : $viewModel.operandMinB,
-                    upperValue: filter == .a ? $viewModel.operandMaxA : $viewModel.operandMaxB,
-                    bounds: 0...12,
-                    onReset: {
-                    if filter == .a {
-                        viewModel.operandMinA = 0
-                        viewModel.operandMaxA = 12
-                    } else {
-                        viewModel.operandMinB = 0
-                        viewModel.operandMaxB = 12
-                    }
-                },
-                    showsTickLabels: true
+                    lowerValue: lower,
+                    upperValue: upper,
+                    bounds: ReviewGuessesViewModel.operandBounds,
+                    onReset: { viewModel.resetOperandFilter(filter) }
                 )
                 .padding(.horizontal)
+
+                Text("\(lower.wrappedValue)–\(upper.wrappedValue)")
+                    .monospacedDigit()
 
                 Spacer()
             }
