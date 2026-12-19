@@ -69,14 +69,14 @@ struct CountCraftTests {
     @Test func practiceFeedbackSeparatesTheLastAnswerFromMastery() {
         var stats = FactStats()
         let fact = MathFact(a: 4, b: 6)
+        let label = TablePracticeGridView.cellLabel(for: .addition, fact: fact, answersShown: false)
         func feedback() -> String {
-            let label = TablePracticeGridView.cellLabel(for: .addition, fact: fact, stats: stats, answersShown: false)
             return TablePracticeGridView.accessibleAnswer(label, stats: stats)
         }
 
         #expect(feedback() == "Unanswered")
         stats.add(guess: makeGuess(correct: true))
-        #expect(feedback() == "10, Correct")
+        #expect(feedback() == "Correct")
         for _ in 0..<3 {
             stats.add(guess: makeGuess(correct: true))
         }
@@ -86,7 +86,7 @@ struct CountCraftTests {
         stats.add(guess: makeGuess(correct: false))
         #expect(feedback() == "Last answer incorrect, Mastered")
         stats.add(guess: makeGuess(correct: true))
-        #expect(feedback() == "10, Correct, Mastered")
+        #expect(feedback() == "Correct, Mastered")
         stats.add(guess: makeGuess(correct: false))
         #expect(feedback() == "Last answer incorrect")
     }
@@ -231,27 +231,21 @@ struct CountCraftTests {
         #expect(viewModel.filteredGuesses.count == 2)
     }
 
-    @Test func tablePracticeGridDisplaysAnswerWhenCorrect() {
-        let fact = MathFact(a: 3, b: 4)
-        var correctStats = FactStats()
-        correctStats.add(guess: makeGuess(correct: true))
+    @Test func tableGridOnlyRevealsProductsInExplore() {
+        let fact = MathFact(a: 7, b: 8)
+        let stats = FactStats(attempts: 1, correct: 1, lastWasCorrect: true)
+        let practice = TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, answersShown: false)
+        let explore = TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, answersShown: true)
 
-        var incorrectStats = FactStats()
-        incorrectStats.add(guess: makeGuess(correct: false))
+        #expect(practice == "?")
+        #expect(TablePracticeGridView.accessibleAnswer(practice, stats: stats) == "Correct")
+        #expect(explore == "56")
+        #expect(TablePracticeGridView.accessibleAnswer(explore, stats: stats) == "56, Correct")
+    }
 
-        // When answersShown is true, answer is always shown
-        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: nil, answersShown: true) == "12")
-        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: incorrectStats, answersShown: true) == "12")
-        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: correctStats, answersShown: true) == "12")
-
-        // When answersShown is false, answer is only shown when answered correctly
-        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: nil, answersShown: false) == "?")
-        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: incorrectStats, answersShown: false) == "?")
-        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: correctStats, answersShown: false) == "12")
-
-        // For sets operation with answer 0, returns "∅" when shown
+    @Test func tableGridShowsEmptySetSymbolInExplore() {
         let emptySetFact = MathFact(a: 2, b: 0)
-        #expect(TablePracticeGridView.cellLabel(for: .sets, fact: emptySetFact, stats: correctStats, answersShown: false) == "∅")
+        #expect(TablePracticeGridView.cellLabel(for: .sets, fact: emptySetFact, answersShown: true) == "∅")
     }
 }
 

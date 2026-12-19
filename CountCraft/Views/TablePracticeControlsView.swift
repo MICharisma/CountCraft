@@ -23,10 +23,9 @@ struct TablePracticeControlsView: View {
                 if operation != .sets {
                     progress
                     Divider()
-                    answerToggle
-                    if !answersShown { modePicker }
+                    tableModePicker
                 }
-                autoButton
+                modeControls
             } else if operation == .sets {
                 ViewThatFits(in: .horizontal) {
                     HStack {
@@ -54,15 +53,13 @@ struct TablePracticeControlsView: View {
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) {
-                        answerToggle.fixedSize()
-                        if !answersShown { modePicker.frame(minWidth: 252, maxWidth: 336) }
+                        tableModePicker.frame(minWidth: 200, maxWidth: 280)
                         Spacer(minLength: 0)
-                        autoButton.fixedSize()
+                        modeControls.frame(minWidth: 252, maxWidth: 336, alignment: .trailing)
                     }
                     VStack(alignment: .leading, spacing: 12) {
-                        answerToggle
-                        if !answersShown { modePicker }
-                        autoButton
+                        tableModePicker
+                        modeControls
                     }
                 }
             }
@@ -92,18 +89,25 @@ struct TablePracticeControlsView: View {
         }
     }
 
-    private var answerToggle: some View {
-        Toggle(answersShown ? "Answers Shown" : "Blank for Guessing", isOn: $answersShown)
-            .font(.headline)
-    }
-
-    private var modePicker: some View {
-        Picker("Guess Mode", selection: $inputMode) {
-            ForEach(GuessInputMode.allCases) { mode in
-                Text(mode.title).tag(mode)
-            }
+    private var tableModePicker: some View {
+        Picker("Table mode", selection: $answersShown) {
+            Text("Practice").tag(false)
+            Text("Explore").tag(true)
         }
         .pickerStyle(.segmented)
+    }
+
+    @ViewBuilder private var modeControls: some View {
+        if answersShown {
+            autoButton
+        } else {
+            Picker("Guess Mode", selection: $inputMode) {
+                ForEach(GuessInputMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
     }
 
     private var autoButton: some View {

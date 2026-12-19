@@ -10,10 +10,7 @@ import SwiftUI
 struct ExplanationSheet: View {
     let operation: OperationType
     let fact: MathFact
-    let rowValues: [Int]
-    let columnValues: [Int]
-    let onNavigate: (MathFact) -> Void
-    let onSwitchOperation: ((OperationType) -> Void)?
+    var navigation: ExplanationNavigationArrows?
 
     @AppStorage("prefColorCodedNumbers") private var colorCodedNumbers = false
     @AppStorage("prefNumberFont") private var numberFontRaw = NumberFontChoice.rounded.rawValue
@@ -31,15 +28,8 @@ struct ExplanationSheet: View {
                     explanationContent
                         .frame(maxWidth: isWideOperation ? .infinity : 520)
                         .padding(.horizontal, isWideOperation ? 16 : 24)
-                        .padding(.top, isWideOperation ? 48 : 28)
-                    ExplanationNavigationArrows(
-                        operation: operation,
-                        fact: fact,
-                        rowValues: rowValues,
-                        columnValues: columnValues,
-                        onNavigate: onNavigate,
-                        onSwitchOperation: onSwitchOperation
-                    )
+                        .padding(.top, navigation == nil ? 0 : (isWideOperation ? 48 : 28))
+                    navigation
                 }
                 .frame(
                     maxWidth: .infinity,

@@ -9,17 +9,23 @@ import SwiftUI
 
 struct GuessFreeEntryView: View {
     @Binding var entryText: String
+    let feedback: String?
     let numberStyle: NumberStyle
-    let onSubmit: (Int?) -> Void
+    let onSubmit: (Int) -> Void
 
     var body: some View {
         VStack(spacing: 16) {
             Group {
-                if entryText.isEmpty {
-                    Text(" ")
-                        .foregroundColor(.primary)
-                } else {
+                if !entryText.isEmpty {
                     numberStyle.outlinedNumberText(entryValue)
+                } else if let feedback {
+                    Label(feedback, systemImage: "xmark.circle.fill")
+                        .font(.headline)
+                        .foregroundStyle(.red.mix(with: .primary, by: 0.24))
+                } else {
+                    Text("Your answer")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
                 }
             }
             .font(numberStyle.font(size: 34, weight: .semibold))
@@ -28,7 +34,7 @@ struct GuessFreeEntryView: View {
             .padding(.horizontal, 12)
             .frame(maxWidth: 340)
             .frame(height: 56)
-            .background(Color(.secondarySystemBackground))
+            .background(Color(.tertiarySystemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .numberBorder(entryBorderColor, cornerRadius: 12)
 
@@ -46,11 +52,11 @@ struct GuessFreeEntryView: View {
             )
 
             Button("Submit") {
-                let trimmed = entryText.trimmingCharacters(in: .whitespacesAndNewlines)
-                onSubmit(Int(trimmed))
+                if let answer = Int(entryText) { onSubmit(answer) }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(Int(entryText.trimmingCharacters(in: .whitespacesAndNewlines)) == nil)
+            .controlSize(.large)
+            .disabled(entryText.isEmpty)
         }
     }
 

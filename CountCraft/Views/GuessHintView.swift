@@ -52,26 +52,18 @@ struct GuessHintView: View {
         )
     }
 
-    private var expandedMultiplicationView: some View {
-        let baseText = NumberFormatting.string(from: fact.a)
-        if fact.b <= 0 {
-            return AnyView(
-                Text("0")
-                    .font(numberStyle.font(size: 22, weight: .semibold))
-                    .foregroundColor(.secondary)
-            )
-        }
-
-        return AnyView(
+    @ViewBuilder private var expandedMultiplicationView: some View {
+        // Match the explanation's groups without giving away a single value as a hint.
+        if fact.a > 1, fact.b > 0 {
             repeatedText(
-                valueText: baseText,
-                value: fact.a,
-                count: fact.b,
+                valueText: NumberFormatting.string(from: fact.b),
+                value: fact.b,
+                count: fact.a,
                 separator: " + ",
                 role: .secondary
             )
             .font(numberStyle.font(size: 22, weight: .semibold))
-        )
+        }
     }
 
     private var expandedAdditionView: some View {

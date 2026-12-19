@@ -32,6 +32,30 @@ final class CountCraftUITests: XCTestCase {
     }
 
     @MainActor
+    func testPracticeHelpReturnsToAnEmptyQuestion() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-prefAxisMinX-multiplication", "8", "-prefAxisMaxX-multiplication", "8",
+            "-prefAxisMinY-multiplication", "7", "-prefAxisMaxY-multiplication", "7"
+        ]
+        app.launch()
+        app.buttons["Multiply"].firstMatch.tap()
+        app.buttons["Practice"].tap()
+        app.buttons["Free Entry"].tap()
+        app.buttons["7 times 8"].tap()
+        app.buttons["5"].tap()
+        let submit = app.buttons["Submit"]
+        XCTAssertTrue(submit.isEnabled)
+
+        app.buttons["Show me how"].tap()
+        XCTAssertTrue(app.staticTexts["7 Groups of 8"].waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        XCTAssertTrue(submit.waitForExistence(timeout: 3))
+        XCTAssertFalse(submit.isEnabled)
+        XCTAssertFalse(app.staticTexts["56"].exists)
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {

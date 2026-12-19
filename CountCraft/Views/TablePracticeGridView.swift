@@ -23,7 +23,7 @@ struct TablePracticeGridView: View {
         ) { row, column in
             let fact = MathFact(a: row, b: column)
             let stats = statsByFact[FactKey(a: row, b: column)]
-            let label = Self.cellLabel(for: operation, fact: fact, stats: stats, answersShown: answersShown)
+            let label = Self.cellLabel(for: operation, fact: fact, answersShown: answersShown)
             Button {
                 onSelectFact(fact)
             } label: {
@@ -37,7 +37,7 @@ struct TablePracticeGridView: View {
     }
 
     private func columnLength(_ column: Int) -> Int {
-        // Reserve space for revealed answers so a correct guess never shifts the table.
+        // Reserve space for answers so switching between Practice and Explore keeps the grid aligned.
         let maximum = rowValues.last ?? 0
         let row = operation == .sets ? min(maximum, max(rowValues.first ?? 0, (column + 1) / 2)) : maximum
         let answer = operation.answer(for: MathFact(a: row, b: column))
@@ -62,19 +62,9 @@ struct TablePracticeGridView: View {
         }
     }
 
-    static func cellLabel(
-        for operation: OperationType,
-        fact: MathFact,
-        stats: FactStats?,
-        answersShown: Bool
-    ) -> String {
-        if answersShown || stats?.lastWasCorrect == true {
-            return displayLabel(for: operation, answer: operation.answer(for: fact))
-        }
-        return "?"
-    }
-
-    static func displayLabel(for operation: OperationType, answer: Int) -> String {
+    static func cellLabel(for operation: OperationType, fact: MathFact, answersShown: Bool) -> String {
+        guard answersShown else { return "?" }
+        let answer = operation.answer(for: fact)
         if operation == .sets, answer == 0 {
             return "∅"
         }

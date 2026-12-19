@@ -109,21 +109,9 @@ struct TablePracticeView: View {
                         onSubmit: recordGuess(for:userAnswer:)
                     )
                 case .explain:
-                    ExplanationSheet(
-                        operation: operation,
-                        fact: item.fact,
-                        rowValues: gridData.rowValues,
-                        columnValues: gridData.columnValues,
-                        onNavigate: { newFact in
-                            activeSheet = TableSheetItem(fact: newFact, mode: .explain)
-                        },
-                        onSwitchOperation: onSwitchOperation.map { switchOperation in
-                            { target in
-                                activeSheet = nil
-                                switchOperation(target, item.fact)
-                            }
-                        }
-                    )
+                    explorableFact(item.fact) { newFact in
+                        activeSheet = TableSheetItem(fact: newFact, mode: .explain)
+                    }
                 }
             }
             .sheet(isPresented: $showingPreferences) {
@@ -165,7 +153,7 @@ struct TablePracticeView: View {
         gridToken &+= 1
     }
 
-    private func recordGuess(for fact: MathFact, userAnswer: Int?) {
+    private func recordGuess(for fact: MathFact, userAnswer: Int) -> Bool {
         let difficulty = ChoiceDifficulty(rawValue: difficultyRaw) ?? .medium
         let correctAnswer = operation.answer(for: fact)
         let isCorrect = userAnswer == correctAnswer
@@ -182,6 +170,7 @@ struct TablePracticeView: View {
             profile: profile
         )
         onGuess(guess)
+        return isCorrect
     }
 
     private var numberFontChoice: NumberFontChoice {
@@ -199,6 +188,27 @@ struct TablePracticeView: View {
         activeSheet = TableSheetItem(fact: fact, mode: .explain)
     }
 
+    private func explorableFact(_ fact: MathFact, onNavigate: @escaping (MathFact) -> Void) -> some View {
+        ExplanationSheet(
+            operation: operation,
+            fact: fact,
+            navigation: ExplanationNavigationArrows(
+                operation: operation,
+                fact: fact,
+                rowValues: gridData.rowValues,
+                columnValues: gridData.columnValues,
+                onNavigate: onNavigate,
+                onSwitchOperation: onSwitchOperation.map { switchOperation in
+                    { target in
+                        activeSheet = nil
+                        stopAutoExplain()
+                        switchOperation(target, fact)
+                    }
+                }
+            )
+        )
+    }
+
     private var autoExplainOverlay: some View {
         Group {
             if isAutoExplaining, let fact = autoExplainFact {
@@ -208,21 +218,9 @@ struct TablePracticeView: View {
                         .onTapGesture {
                             stopAutoExplain()
                         }
-                    ExplanationSheet(
-                        operation: operation,
-                        fact: fact,
-                        rowValues: gridData.rowValues,
-                        columnValues: gridData.columnValues,
-                        onNavigate: { newFact in
-                            autoExplainFact = newFact
-                        },
-                        onSwitchOperation: onSwitchOperation.map { switchOperation in
-                            { target in
-                                stopAutoExplain()
-                                switchOperation(target, fact)
-                            }
-                        }
-                    )
+                    explorableFact(fact) { newFact in
+                        autoExplainFact = newFact
+                    }
                     .background(
                         RoundedRectangle(cornerRadius: 24)
                             .fill(Color(.systemBackground))
