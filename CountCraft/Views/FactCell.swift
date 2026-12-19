@@ -11,22 +11,21 @@ struct FactCell: View {
     let label: String
     let status: FactStats?
     let isInteractive: Bool
-    let numberFont: Font
 
     var body: some View {
         ZStack(alignment: badgeAlignment) {
             Text(label)
-                .font(numberFont)
-                .frame(width: 44, height: 44)
-                .foregroundColor(.primary)
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .foregroundStyle(label == "∅" ? .secondary : .primary)
                 .background(backgroundColor)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
             if let last = status?.lastWasCorrect {
                 Image(systemName: last ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .font(.caption2)
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(last ? .green : .red)
-                    .padding(4)
+                    .padding(2)
             }
         }
     }

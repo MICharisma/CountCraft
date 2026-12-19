@@ -59,35 +59,22 @@ struct TablePracticeView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                TablePracticeProgressView(
-                    attempts: gridData.attempts,
-                    correct: gridData.correct,
-                    mastered: gridData.mastered,
-                    totalFacts: gridData.rowValues.count * gridData.columnValues.count
-                )
-                if operation != .sets {
-                    TablePracticeControlsView(
-                        answersShown: $answersShown,
-                        inputMode: $inputMode
+            TableWorkspace { sideBySide in
+                TablePracticeControlsView(
+                    operation: operation,
+                    sideBySide: sideBySide,
+                    answersShown: $answersShown,
+                    inputMode: $inputMode,
+                    isAutoExplaining: isAutoExplaining,
+                    toggleAutoExplain: toggleAutoExplain,
+                    progress: TablePracticeProgressView(
+                        attempts: gridData.attempts,
+                        correct: gridData.correct,
+                        mastered: gridData.mastered,
+                        totalFacts: gridData.rowValues.count * gridData.columnValues.count
                     )
-                }
-                HStack {
-                    Button {
-                        if isAutoExplaining {
-                            stopAutoExplain()
-                        } else {
-                            startAutoExplain()
-                        }
-                    } label: {
-                        Label(
-                            isAutoExplaining ? "Pause explanations" : "Auto explanations",
-                            systemImage: isAutoExplaining ? "pause.circle.fill" : "play.circle.fill"
-                        )
-                    }
-                    .buttonStyle(.borderedProminent)
-                    Spacer()
-                }
+                )
+            } grid: {
                 TablePracticeGridHost(
                     token: gridToken,
                     operation: operation,
@@ -105,14 +92,10 @@ struct TablePracticeView: View {
                     }
                 )
             }
-            .padding()
-            .navigationTitle("\(operation.title) Tables")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Preferences", systemImage: "gearshape") {
                         showingPreferences = true
-                    } label: {
-                        Image(systemName: "gearshape")
                     }
                 }
             }
@@ -250,6 +233,14 @@ struct TablePracticeView: View {
                 }
                 .transition(.opacity)
             }
+        }
+    }
+
+    private func toggleAutoExplain() {
+        if isAutoExplaining {
+            stopAutoExplain()
+        } else {
+            startAutoExplain()
         }
     }
 

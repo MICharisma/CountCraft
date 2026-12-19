@@ -8,24 +8,112 @@
 import SwiftUI
 
 struct TablePracticeControlsView: View {
+    let operation: OperationType
+    let sideBySide: Bool
     @Binding var answersShown: Bool
     @Binding var inputMode: GuessInputMode
+    let isAutoExplaining: Bool
+    let toggleAutoExplain: () -> Void
+    let progress: TablePracticeProgressView
 
     var body: some View {
-        VStack(spacing: 12) {
-            Toggle(isOn: $answersShown) {
-                Text(answersShown ? "Answers Shown" : "Blank for Guessing")
-                    .font(.headline)
-            }
+        VStack(alignment: .leading, spacing: sideBySide ? 24 : 16) {
+            if sideBySide {
+                heading
+                if operation != .sets {
+                    progress
+                    Divider()
+                    answerToggle
+                    if !answersShown { modePicker }
+                }
+                autoButton
+            } else if operation == .sets {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        heading
+                        Spacer()
+                        autoButton
+                    }
+                    VStack(alignment: .leading) {
+                        heading
+                        autoButton
+                    }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        heading.fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        progress.frame(width: 334)
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        heading
+                        progress
+                    }
+                }
 
-            Picker("Guess Mode", selection: $inputMode) {
-                ForEach(GuessInputMode.allCases) { mode in
-                    Text(mode.title).tag(mode)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        answerToggle.fixedSize()
+                        if !answersShown { modePicker.frame(minWidth: 252, maxWidth: 336) }
+                        Spacer(minLength: 0)
+                        autoButton.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        answerToggle
+                        if !answersShown { modePicker }
+                        autoButton
+                    }
                 }
             }
-            .pickerStyle(.segmented)
-            .disabled(answersShown)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(operation.title) Tables")
+                .font(.largeTitle.bold())
+                .fontDesign(.rounded)
+                .accessibilityAddTraits(.isHeader)
+            Text(hint)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var hint: String {
+        if !answersShown { return "Tap a square to practice." }
+        switch operation {
+        case .addition: return "Tap a sum to see the two groups."
+        case .multiplication: return "Tap a product to see its groups and grid."
+        case .exponent: return "Tap a power to explore it in 3D."
+        case .sets: return "Tap a count to see the subsets."
+        }
+    }
+
+    private var answerToggle: some View {
+        Toggle(answersShown ? "Answers Shown" : "Blank for Guessing", isOn: $answersShown)
+            .font(.headline)
+    }
+
+    private var modePicker: some View {
+        Picker("Guess Mode", selection: $inputMode) {
+            ForEach(GuessInputMode.allCases) { mode in
+                Text(mode.title).tag(mode)
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+
+    private var autoButton: some View {
+        Button(
+            isAutoExplaining ? "Pause explanations" : "Auto explanations",
+            systemImage: isAutoExplaining ? "pause.fill" : "play.fill",
+            action: toggleAutoExplain
+        )
+        .buttonStyle(.bordered)
+        .tint(operation.gridTint.mix(with: .primary, by: 0.28))
+        .font(.headline)
     }
 }

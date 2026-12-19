@@ -19,18 +19,15 @@ struct TablePracticeProgressView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Progress")
-                .font(.headline)
-            HStack(spacing: 16) {
-                ProgressBadge(title: "Attempts", value: "\(attempts)")
-                ProgressBadge(title: "Accuracy", value: "\(accuracy)%")
-                ProgressBadge(title: "Mastered", value: "\(mastered)/\(totalFacts)")
-            }
+        HStack(spacing: 8) {
+            ProgressBadge(title: "Attempts", value: "\(attempts)")
+            Divider()
+            ProgressBadge(title: "Accuracy", value: "\(accuracy)%")
+            Divider()
+            ProgressBadge(title: "Mastered", value: "\(mastered)/\(totalFacts)")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Progress")
     }
 }

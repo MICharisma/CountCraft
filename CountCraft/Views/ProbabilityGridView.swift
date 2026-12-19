@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct ProbabilityGridView: View {
-    let title: String
     let successName: String
     let trialsName: String
     let successOutcomes: Int
@@ -24,75 +23,40 @@ struct ProbabilityGridView: View {
 
     @State private var activeCell: ProbabilityCellData?
 
-    init(
-        title: String,
-        successName: String,
-        trialsName: String,
-        successOutcomes: Int,
-        totalOutcomes: Int,
-        format: ProbabilityFormat,
-        onSwitchOperation: ((OperationType, MathFact) -> Void)? = nil
-    ) {
-        self.title = title
-        self.successName = successName
-        self.trialsName = trialsName
-        self.successOutcomes = successOutcomes
-        self.totalOutcomes = totalOutcomes
-        self.format = format
-        self.onSwitchOperation = onSwitchOperation
-    }
-
     var body: some View {
-        let rows = valuesX
-        let columns = valuesY
+        let rows = valuesY
+        let columns = valuesX
         let fractionsByTrials = precomputedFractions(for: columns)
 
-        VStack(spacing: 12) {
-            Text(title)
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        let lengths = columns.map { trials -> Int in
+            guard format == .fraction else { return 6 }
+            let largest = rows.lazy.filter { $0 <= trials }
+                .compactMap { fractionsByTrials[trials]?[$0].denominator }
+                .max() ?? 1
+            return NumberFormatting.string(from: largest).count
+        }
 
-            ScrollView([.horizontal, .vertical]) {
-                LazyVStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        headerCell("x/y")
-                        ForEach(columns, id: \.self) { value in
-                            headerCell(NumberFormatting.string(from: value), value: value)
-                        }
-                    }
-
-                    ForEach(rows, id: \.self) { threshold in
-                        HStack(spacing: 8) {
-                            headerCell(">= \(NumberFormatting.string(from: threshold))", value: threshold)
-                            ForEach(columns, id: \.self) { throwCount in
-                                ProbabilityGridCell(
-                                    label: probabilityLabel(
-                                        threshold: threshold,
-                                        trials: throwCount,
-                                        fractionsByTrials: fractionsByTrials
-                                    ),
-                                    numberStyle: numberStyle,
-                                    isDisabled: threshold > throwCount
-                                )
-                                .onTapGesture {
-                                    guard threshold <= throwCount else { return }
-                                    activeCell = ProbabilityCellData(
-                                        threshold: threshold,
-                                        trials: throwCount,
-                                        successName: successName,
-                                        trialsName: trialsName,
-                                        successOutcomes: successOutcomes,
-                                        totalOutcomes: totalOutcomes
-                                    )
-                                }
-                            }
-                        }
-                    }
+        MathGrid(
+            rows: rows, columns: columns, columnLengths: lengths,
+            corner: "x/y", tint: .blue, numberStyle: numberStyle, probabilityFormat: format
+        ) { threshold, trials in
+            if threshold <= trials, let fraction = fractionsByTrials[trials]?[threshold] {
+                Button {
+                    explain(threshold, trials)
+                } label: {
+                    ProbabilityGridCell(fraction: fraction, format: format, numberStyle: numberStyle)
                 }
-                .padding(.bottom, 8)
+                .buttonStyle(.plain)
+                .accessibilityLabel("At least \(threshold) \(successName) after \(trials) \(trialsName)")
+                .accessibilityValue(format == .fraction ? fraction.formatted : String(format: "%.4f", fraction.value))
+            } else {
+                Text("∅")
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.quaternary.opacity(0.45), in: .rect(cornerRadius: 10))
+                    .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(item: $activeCell) { cell in
             ProbabilityExplanationSheet(
                 cell: cell,
@@ -100,17 +64,7 @@ struct ProbabilityGridView: View {
                 columnValues: columns,
                 format: format,
                 numberStyle: numberStyle,
-                onNavigate: { newThreshold, newTrials in
-                    guard newThreshold <= newTrials else { return }
-                    activeCell = ProbabilityCellData(
-                        threshold: newThreshold,
-                        trials: newTrials,
-                        successName: successName,
-                        trialsName: trialsName,
-                        successOutcomes: successOutcomes,
-                        totalOutcomes: totalOutcomes
-                    )
-                },
+                onNavigate: explain,
                 onSwitchOperation: onSwitchOperation
             )
         }
@@ -121,21 +75,13 @@ struct ProbabilityGridView: View {
         return NumberStyle(fontChoice: choice, colorCoded: colorCodedNumbers)
     }
 
-    private func headerCell(_ text: String, value: Int? = nil) -> some View {
-        let borderColor = value.flatMap { numberStyle.borderColor(for: $0) }
-        return Group {
-            if let value {
-                numberStyle.outlinedNumberText(text, value: value)
-            } else {
-                Text(text)
-                    .foregroundColor(.primary)
-            }
-        }
-        .font(numberStyle.font(size: 12, weight: .semibold))
-        .frame(width: 58, height: 44)
-        .background(Color(.tertiarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .numberBorder(borderColor, cornerRadius: 10)
+    private func explain(_ threshold: Int, _ trials: Int) {
+        guard threshold <= trials else { return }
+        activeCell = ProbabilityCellData(
+            threshold: threshold, trials: trials,
+            successName: successName, trialsName: trialsName,
+            successOutcomes: successOutcomes, totalOutcomes: totalOutcomes
+        )
     }
 
     private var valuesX: [Int] {
@@ -166,61 +112,6 @@ struct ProbabilityGridView: View {
             )
         }
         return table
-    }
-
-    private func probabilityLabel(
-        threshold: Int,
-        trials: Int,
-        fractionsByTrials: [Int: [Fraction]]
-    ) -> String {
-        if threshold > trials {
-            return "∅"
-        }
-        let fraction: Fraction
-        if let column = fractionsByTrials[trials], threshold >= 0, threshold < column.count {
-            fraction = column[threshold]
-        } else {
-            fraction = Probability.atLeastSuccesses(
-                trials: trials,
-                successesAtLeast: threshold,
-                successOutcomes: successOutcomes,
-                totalOutcomes: totalOutcomes
-            )
-        }
-        switch format {
-        case .fraction:
-            return fraction.formatted
-        case .decimal:
-            return String(format: "%.4f", fraction.value)
-        }
-    }
-}
-
-struct ProbabilityGridCell: View {
-    let label: String
-    let numberStyle: NumberStyle
-    let isDisabled: Bool
-
-    var body: some View {
-        Text(label)
-            .font(numberStyle.font(size: fontSize(for: label), weight: .semibold))
-            .foregroundColor(isDisabled ? .secondary : .primary)
-            .frame(width: 58, height: 44)
-            .minimumScaleFactor(0.6)
-            .lineLimit(2)
-            .multilineTextAlignment(.center)
-            .background(Color(.secondarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func fontSize(for label: String) -> CGFloat {
-        if label.count <= 6 {
-            return 12
-        }
-        if label.count <= 8 {
-            return 11
-        }
-        return 10
     }
 }
 

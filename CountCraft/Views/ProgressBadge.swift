@@ -2,7 +2,7 @@
 //  ProgressBadge.swift
 //  CountCraft
 //
-//  Created by Mike Schwab on 1/16/26.
+//  Created by Mike Schwab on 1/17/26.
 //
 
 import SwiftUI
@@ -12,14 +12,18 @@ struct ProgressBadge: View {
     let value: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: 3) {
             Text(title)
-                .font(.caption)
-                .foregroundColor(.secondary)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
             Text(value)
-                .font(.title3)
-                .fontWeight(.semibold)
+                .font(.title2.bold())
+                .fontDesign(.rounded)
+                .monospacedDigit()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .lineLimit(1)
+        .minimumScaleFactor(0.65)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }

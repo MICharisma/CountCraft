@@ -17,78 +17,47 @@ struct TablePracticeGridView: View {
     let onSelectFact: (MathFact) -> Void
 
     var body: some View {
-        ScrollView([.vertical, .horizontal]) {
-            LazyVStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    headerCell("")
-                    ForEach(columnValues, id: \.self) { value in
-                        headerCell(NumberFormatting.string(from: value), value: value)
-                    }
-                }
-
-                ForEach(rowValues, id: \.self) { row in
-                    HStack(spacing: 8) {
-                        headerCell(NumberFormatting.string(from: row), value: row)
-                        ForEach(columnValues, id: \.self) { column in
-                            let fact = MathFact(a: row, b: column)
-                            let stats = statsByFact[FactKey(a: row, b: column)]
-                            let label = Self.cellLabel(
-                                for: operation,
-                                fact: fact,
-                                stats: stats,
-                                answersShown: answersShown
-                            )
-                            let cellFontSize = fontSize(for: label)
-                            Button {
-                                onSelectFact(fact)
-                            } label: {
-                                FactCell(
-                                    label: label,
-                                    status: stats,
-                                    isInteractive: !answersShown,
-                                    numberFont: numberStyle.font(size: cellFontSize)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
+        MathGrid(
+            rows: rowValues, columns: columnValues, columnLengths: columnValues.map(columnLength),
+            corner: operation.gridSymbol, tint: operation.gridTint, numberStyle: numberStyle
+        ) { row, column in
+            let fact = MathFact(a: row, b: column)
+            let stats = statsByFact[FactKey(a: row, b: column)]
+            let label = Self.cellLabel(for: operation, fact: fact, stats: stats, answersShown: answersShown)
+            Button {
+                onSelectFact(fact)
+            } label: {
+                FactCell(label: label, status: stats, isInteractive: !answersShown)
             }
-            .padding(.bottom, 8)
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibleFact(fact))
+            .accessibilityValue(accessibleAnswer(label, stats: stats))
+            .accessibilityHint(answersShown ? "Show explanation" : "Enter an answer")
         }
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    private func headerCell(_ text: String, value: Int? = nil) -> some View {
-        let borderColor = value.flatMap { numberStyle.borderColor(for: $0) }
-        return Group {
-            if let value {
-                numberStyle.outlinedNumberText(text, value: value)
-            } else {
-                Text(text)
-                    .foregroundColor(.primary)
-            }
-        }
-        .font(numberStyle.font(size: 16))
-        .frame(width: 44, height: 44)
-        .background(Color(.tertiarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .numberBorder(borderColor, cornerRadius: 10)
+    private func columnLength(_ column: Int) -> Int {
+        // Reserve space for revealed answers so a correct guess never shifts the table.
+        let maximum = rowValues.last ?? 0
+        let row = operation == .sets ? min(maximum, max(rowValues.first ?? 0, (column + 1) / 2)) : maximum
+        let answer = operation.answer(for: MathFact(a: row, b: column))
+        return NumberFormatting.string(from: answer).count
     }
 
-    private func fontSize(for label: String) -> CGFloat {
-        let length = label.count
-        if length <= 3 {
-            return 16
+    private func accessibleAnswer(_ label: String, stats: FactStats?) -> String {
+        if label == "?" {
+            return stats?.lastWasCorrect == false ? "Last answer incorrect" : "Unanswered"
         }
-        if length == 4 {
-            return 14
+        return label
+    }
+
+    private func accessibleFact(_ fact: MathFact) -> String {
+        switch operation {
+        case .addition: "\(fact.a) plus \(fact.b)"
+        case .multiplication: "\(fact.a) times \(fact.b)"
+        case .exponent: "\(fact.a) to the power of \(fact.b)"
+        case .sets: "\(fact.b + 1) choose \(fact.a)"
         }
-        if length == 5 {
-            return 12
-        }
-        return 10
     }
 
     static func cellLabel(
@@ -108,5 +77,25 @@ struct TablePracticeGridView: View {
             return "∅"
         }
         return NumberFormatting.string(from: answer)
+    }
+}
+
+extension OperationType {
+    var gridSymbol: String {
+        switch self {
+        case .addition: "+"
+        case .multiplication: "×"
+        case .exponent: "xⁿ"
+        case .sets: "C"
+        }
+    }
+
+    var gridTint: Color {
+        switch self {
+        case .addition: .blue
+        case .multiplication: .mint
+        case .exponent: .indigo
+        case .sets: .orange
+        }
     }
 }
