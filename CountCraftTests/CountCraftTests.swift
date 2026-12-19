@@ -116,7 +116,9 @@ struct CountCraftTests {
 
     @Test func numberStylingRespectsBoundsAndToggle() {
         #expect(NumberStyling.color(for: 5, enabled: false) == nil)
-        #expect(NumberStyling.color(for: 13, enabled: true) == nil)
+        #expect(NumberStyling.color(for: 13, enabled: true) == NumberStyling.palette[3])
+        #expect(NumberStyling.borderColor(for: 5, enabled: true) == nil)
+        #expect(NumberStyling.borderColor(for: 13, enabled: true) == NumberStyling.palette[1])
         #expect(NumberStyling.color(for: 0, enabled: true) != nil)
     }
 
@@ -202,6 +204,29 @@ struct CountCraftTests {
         let viewModel = ReviewGuessesViewModel(guesses: [additionGuess, multiplicationGuess])
         viewModel.onlyFirstTime = true
         #expect(viewModel.filteredGuesses.count == 2)
+    }
+
+    @Test func tablePracticeGridDisplaysAnswerWhenCorrect() {
+        let fact = MathFact(a: 3, b: 4)
+        var correctStats = FactStats()
+        correctStats.add(guess: makeGuess(correct: true))
+
+        var incorrectStats = FactStats()
+        incorrectStats.add(guess: makeGuess(correct: false))
+
+        // When answersShown is true, answer is always shown
+        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: nil, answersShown: true) == "12")
+        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: incorrectStats, answersShown: true) == "12")
+        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: correctStats, answersShown: true) == "12")
+
+        // When answersShown is false, answer is only shown when answered correctly
+        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: nil, answersShown: false) == "?")
+        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: incorrectStats, answersShown: false) == "?")
+        #expect(TablePracticeGridView.cellLabel(for: .multiplication, fact: fact, stats: correctStats, answersShown: false) == "12")
+
+        // For sets operation with answer 0, returns "∅" when shown
+        let emptySetFact = MathFact(a: 2, b: 0)
+        #expect(TablePracticeGridView.cellLabel(for: .sets, fact: emptySetFact, stats: correctStats, answersShown: false) == "∅")
     }
 }
 

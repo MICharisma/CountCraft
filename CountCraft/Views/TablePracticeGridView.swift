@@ -32,14 +32,18 @@ struct TablePracticeGridView: View {
                         ForEach(columnValues, id: \.self) { column in
                             let fact = MathFact(a: row, b: column)
                             let stats = statsByFact[FactKey(a: row, b: column)]
-                            let answer = operation.answer(for: fact)
-                            let answerLabel = displayLabel(for: operation, answer: answer)
-                            let cellFontSize = fontSize(for: answerLabel)
+                            let label = Self.cellLabel(
+                                for: operation,
+                                fact: fact,
+                                stats: stats,
+                                answersShown: answersShown
+                            )
+                            let cellFontSize = fontSize(for: label)
                             Button {
                                 onSelectFact(fact)
                             } label: {
                                 FactCell(
-                                    label: answersShown ? answerLabel : "?",
+                                    label: label,
                                     status: stats,
                                     isInteractive: !answersShown,
                                     numberFont: numberStyle.font(size: cellFontSize)
@@ -87,7 +91,19 @@ struct TablePracticeGridView: View {
         return 10
     }
 
-    private func displayLabel(for operation: OperationType, answer: Int) -> String {
+    static func cellLabel(
+        for operation: OperationType,
+        fact: MathFact,
+        stats: FactStats?,
+        answersShown: Bool
+    ) -> String {
+        if answersShown || stats?.lastWasCorrect == true {
+            return displayLabel(for: operation, answer: operation.answer(for: fact))
+        }
+        return "?"
+    }
+
+    static func displayLabel(for operation: OperationType, answer: Int) -> String {
         if operation == .sets, answer == 0 {
             return "∅"
         }
