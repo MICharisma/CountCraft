@@ -11,6 +11,7 @@ struct GuessEquationView: View {
     let operation: OperationType
     let fact: MathFact
     let numberStyle: NumberStyle
+    @AccessibilityFocusState(for: .voiceOver) private var questionFocused: Bool
 
     var body: some View {
         HStack(spacing: 8) {
@@ -40,5 +41,10 @@ struct GuessEquationView: View {
                 .foregroundColor(.primary)
         }
         .font(numberStyle.font(size: 34, weight: .semibold))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("What is \(operation.accessibleFact(fact))?")
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused($questionFocused)
+        .onAppear { questionFocused = true }
     }
 }

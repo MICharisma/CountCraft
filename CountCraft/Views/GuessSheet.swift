@@ -12,6 +12,8 @@ struct GuessSheet: View {
     let fact: MathFact
     let inputMode: GuessInputMode
     let onSubmit: (MathFact, Int) -> Bool
+    var progress: (current: Int, total: Int)?
+    var onShowExplanation: () -> Void = {}
 
     @AppStorage("prefHintsShown") private var hintsShown = true
     @AppStorage("prefColorCodedNumbers") private var colorCodedNumbers = false
@@ -32,6 +34,12 @@ struct GuessSheet: View {
                     .buttonBorderShape(.circle)
                     .buttonStyle(.bordered)
                     .tint(.secondary)
+                if let progress {
+                    Text("Question \(progress.current) of \(progress.total)")
+                        .fontDesign(.rounded)
+                        .monospacedDigit()
+                        .padding(.leading, 4)
+                }
                 Spacer()
                 if showingExplanation {
                     Button("Try again", systemImage: "arrow.counterclockwise") {
@@ -40,6 +48,7 @@ struct GuessSheet: View {
                     .buttonStyle(.borderedProminent)
                 } else {
                     Button("Show me how", systemImage: "lightbulb") {
+                        onShowExplanation()
                         showingExplanation = true
                     }
                     .buttonStyle(.bordered)
@@ -111,9 +120,7 @@ struct GuessSheet: View {
     }
 
     private func submit(_ answer: Int) {
-        if onSubmit(fact, answer) {
-            dismiss()
-        } else {
+        if !onSubmit(fact, answer) {
             incorrectAnswer = answer
             entryText = ""
             AccessibilityNotification.Announcement(feedback(for: answer)).post()

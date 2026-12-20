@@ -14,6 +14,7 @@ struct TablePracticeControlsView: View {
     @Binding var inputMode: GuessInputMode
     let isAutoExplaining: Bool
     let toggleAutoExplain: () -> Void
+    let startRound: () -> Void
     let progress: TablePracticeProgressView
 
     var body: some View {
@@ -26,6 +27,7 @@ struct TablePracticeControlsView: View {
                     tableModePicker
                 }
                 modeControls
+                if !answersShown { roundButton }
             } else if operation == .sets {
                 ViewThatFits(in: .horizontal) {
                     HStack {
@@ -56,10 +58,12 @@ struct TablePracticeControlsView: View {
                         tableModePicker.frame(minWidth: 200, maxWidth: 280)
                         Spacer(minLength: 0)
                         modeControls.frame(minWidth: 252, maxWidth: 336, alignment: .trailing)
+                        if !answersShown { roundButton.fixedSize() }
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         tableModePicker
                         modeControls
+                        if !answersShown { roundButton }
                     }
                 }
             }
@@ -80,7 +84,10 @@ struct TablePracticeControlsView: View {
     }
 
     private var hint: String {
-        if !answersShown { return "Tap a square to practice." }
+        if !answersShown {
+            let count = min(PracticeRound.maxQuestions, progress.totalFacts)
+            return "Tap a square or start a \(count)-question round."
+        }
         switch operation {
         case .addition: return "Tap a sum to see the two groups."
         case .multiplication: return "Tap a product to see its groups and grid."
@@ -119,5 +126,13 @@ struct TablePracticeControlsView: View {
         .buttonStyle(.bordered)
         .tint(operation.gridTint.mix(with: .primary, by: 0.28))
         .font(.headline)
+    }
+
+    private var roundButton: some View {
+        Button("Start round", systemImage: "shuffle", action: startRound)
+            .buttonStyle(.borderedProminent)
+            .tint(operation.gridTint.mix(with: .black, by: 0.32))
+            .font(.headline)
+            .disabled(progress.totalFacts == 0)
     }
 }

@@ -67,6 +67,10 @@ struct TablePracticeView: View {
                     inputMode: $inputMode,
                     isAutoExplaining: isAutoExplaining,
                     toggleAutoExplain: toggleAutoExplain,
+                    startRound: {
+                        let round = PracticeRound(rows: gridData.rowValues, columns: gridData.columnValues)
+                        activeSheet = TableSheetItem(mode: .round(round))
+                    },
                     progress: TablePracticeProgressView(
                         attempts: gridData.attempts,
                         correct: gridData.correct,
@@ -85,10 +89,7 @@ struct TablePracticeView: View {
                     numberStyle: numberStyle,
                     onSelectFact: { fact in
                         stopAutoExplain()
-                        activeSheet = TableSheetItem(
-                            fact: fact,
-                            mode: answersShown ? .explain : .guess
-                        )
+                        activeSheet = TableSheetItem(mode: answersShown ? .explain(fact) : .guess(fact))
                     }
                 )
             }
@@ -101,16 +102,28 @@ struct TablePracticeView: View {
             }
             .sheet(item: $activeSheet) { item in
                 switch item.mode {
-                case .guess:
+                case .guess(let fact):
                     GuessSheet(
                         operation: operation,
-                        fact: item.fact,
+                        fact: fact,
                         inputMode: inputMode,
+                        onSubmit: { fact, answer in
+                            let correct = recordGuess(for: fact, userAnswer: answer)
+                            if correct { activeSheet = nil }
+                            return correct
+                        }
+                    )
+                case .round(let round):
+                    PracticeRoundSheet(
+                        operation: operation,
+                        inputMode: inputMode,
+                        numberStyle: numberStyle,
+                        round: round,
                         onSubmit: recordGuess(for:userAnswer:)
                     )
-                case .explain:
-                    explorableFact(item.fact) { newFact in
-                        activeSheet = TableSheetItem(fact: newFact, mode: .explain)
+                case .explain(let fact):
+                    explorableFact(fact) { newFact in
+                        activeSheet = TableSheetItem(mode: .explain(newFact))
                     }
                 }
             }
@@ -185,7 +198,7 @@ struct TablePracticeView: View {
         guard let fact = pendingExplanation else { return }
         pendingExplanation = nil
         guard operation.supports(fact) else { return }
-        activeSheet = TableSheetItem(fact: fact, mode: .explain)
+        activeSheet = TableSheetItem(mode: .explain(fact))
     }
 
     private func explorableFact(_ fact: MathFact, onNavigate: @escaping (MathFact) -> Void) -> some View {
@@ -381,12 +394,12 @@ private struct TablePracticeGridHost: View, Equatable {
 }
 
 private enum TableSheetMode {
-    case guess
-    case explain
+    case guess(MathFact)
+    case explain(MathFact)
+    case round(PracticeRound)
 }
 
 private struct TableSheetItem: Identifiable {
     let id = UUID()
-    let fact: MathFact
     let mode: TableSheetMode
 }

@@ -30,7 +30,7 @@ struct TablePracticeGridView: View {
                 FactCell(label: label, status: stats, isInteractive: !answersShown)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(accessibleFact(fact))
+            .accessibilityLabel(operation.accessibleFact(fact))
             .accessibilityValue(Self.accessibleAnswer(label, stats: stats))
             .accessibilityHint(answersShown ? "Show explanation" : "Enter an answer")
         }
@@ -53,15 +53,6 @@ struct TablePracticeGridView: View {
         return stats.isMastered ? "\(answer), Mastered" : answer
     }
 
-    private func accessibleFact(_ fact: MathFact) -> String {
-        switch operation {
-        case .addition: "\(fact.a) plus \(fact.b)"
-        case .multiplication: "\(fact.a) times \(fact.b)"
-        case .exponent: "\(fact.a) to the power of \(fact.b)"
-        case .sets: "\(fact.b + 1) choose \(fact.a)"
-        }
-    }
-
     static func cellLabel(for operation: OperationType, fact: MathFact, answersShown: Bool) -> String {
         guard answersShown else { return "?" }
         let answer = operation.answer(for: fact)
@@ -73,6 +64,15 @@ struct TablePracticeGridView: View {
 }
 
 extension OperationType {
+    func accessibleFact(_ fact: MathFact) -> String {
+        switch self {
+        case .addition: "\(fact.a) plus \(fact.b)"
+        case .multiplication: "\(fact.a) times \(fact.b)"
+        case .exponent: "\(fact.a) to the power of \(fact.b)"
+        case .sets: "\(fact.b + 1) choose \(fact.a)"
+        }
+    }
+
     var gridSymbol: String {
         switch self {
         case .addition: "+"
