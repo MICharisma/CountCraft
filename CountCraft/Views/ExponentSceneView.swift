@@ -22,10 +22,10 @@ struct ExponentSceneView: View {
         Group {
             if let sceneBundle {
                 SceneKitContainerView(
-                    scene: sceneBundle.scene,
-                    pointOfView: sceneBundle.cameraNode,
+                    bundle: sceneBundle,
                     allowsCameraControl: allowsUserControl
                 )
+                .id(ObjectIdentifier(sceneBundle.scene))
             } else {
                 Color.clear
             }
@@ -54,9 +54,10 @@ struct ExponentSceneView: View {
         }
     }
 
-    private struct SceneBundle {
+    fileprivate struct SceneBundle {
         let scene: SCNScene
         let cameraNode: SCNNode
+        let framingSize: CGSize?
     }
 
     private static func buildScene(base: Int, depth: Int, color: Color) -> SceneBundle {
@@ -76,6 +77,8 @@ struct ExponentSceneView: View {
 
         let usesAnimatedScene = (4...12).contains(clampedDepth)
         let cameraNode: SCNNode
+        let maxDimension: Float
+        var framingSize: CGSize?
         if usesAnimatedScene {
             cameraNode = Self.buildAnimatedExponentScene(
                 depth: clampedDepth,
@@ -88,6 +91,8 @@ struct ExponentSceneView: View {
                 container: container,
                 root: root
             )
+            let (low, high) = container.boundingBox
+            maxDimension = max(high.x - low.x, high.y - low.y, high.z - low.z)
         } else {
             let rawBlocks = SCNNode()
             Self.placeBlocks(
@@ -97,34 +102,44 @@ struct ExponentSceneView: View {
                 boxes: boxes,
                 container: rawBlocks
             )
-            container.addChildNode(rawBlocks.flattenedClone())
+            // Flattened geometry can report empty bounds until its first render.
+            let (low, high) = rawBlocks.boundingBox
+            let size = SIMD3<Float>(high.x - low.x, high.y - low.y, high.z - low.z)
+            maxDimension = size.x
+            // Center the child so its parent rotates around the middle of the grid.
+            let blocks = rawBlocks.flattenedClone()
+            blocks.position = SCNVector3(
+                -(low.x + high.x) / 2,
+                -(low.y + high.y) / 2,
+                -(low.z + high.z) / 2
+            )
+            container.addChildNode(blocks)
             cameraNode = SCNNode()
             cameraNode.camera = SCNCamera()
-        }
-
-        let bounds = container.boundingBox
-        let minBounds = bounds.min
-        let maxBounds = bounds.max
-        let center = SCNVector3(
-            (minBounds.x + maxBounds.x) / 2,
-            (minBounds.y + maxBounds.y) / 2,
-            (minBounds.z + maxBounds.z) / 2
-        )
-        if !usesAnimatedScene {
-            container.position = SCNVector3(-center.x, -center.y, -center.z)
-        }
-
-        let maxDimension = max(
-            max(maxBounds.x - minBounds.x, maxBounds.y - minBounds.y),
-            maxBounds.z - minBounds.z
-        )
-        if !usesAnimatedScene {
-            cameraNode.camera?.fieldOfView = 50
-            cameraNode.camera?.automaticallyAdjustsZRange = true
-            cameraNode.position = SCNVector3(0, 0, Float(maxDimension * 2.4))
+            cameraNode.camera?.usesOrthographicProjection = true
             cameraNode.camera?.zNear = 0.01
-            cameraNode.camera?.zFar = Double(maxDimension * 20.0)
+            cameraNode.camera?.zFar = Double(maxDimension * 6)
+            cameraNode.position = SCNVector3(0, 0, maxDimension * 3)
             root.addChildNode(cameraNode)
+
+            if clampedDepth == 3 {
+                // Reserve room for the widest diagonal throughout a full turn.
+                let tilt: Float = .pi / 14
+                cameraNode.eulerAngles.x = -tilt
+                cameraNode.position = SCNVector3(0, sin(tilt) * maxDimension * 3, cos(tilt) * maxDimension * 3)
+                let diagonal = maxDimension * sqrt(Float(2))
+                framingSize = CGSize(width: CGFloat(diagonal),
+                                     height: CGFloat(maxDimension * cos(tilt) + diagonal * sin(tilt)))
+                let rotate = SCNAction.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 16)
+                container.runAction(.repeatForever(rotate))
+            } else {
+                container.eulerAngles = SCNVector3(-0.35, 0.45, 0)
+                // Project the tilted grid onto the horizontal and vertical screen axes.
+                let rotation = simd_float3x3(container.simdOrientation).transpose
+                let width = simd_dot(simd_abs(rotation.columns.0), size)
+                let height = simd_dot(simd_abs(rotation.columns.1), size)
+                framingSize = CGSize(width: CGFloat(width), height: CGFloat(height))
+            }
         }
 
         let lightNode = SCNNode()
@@ -133,17 +148,7 @@ struct ExponentSceneView: View {
         lightNode.position = SCNVector3(Float(maxDimension), Float(maxDimension), Float(maxDimension))
         root.addChildNode(lightNode)
 
-        let phase = ((clampedDepth - 1) % 3) + 1
-        if !usesAnimatedScene {
-            if phase == 3 {
-                let rotate = SCNAction.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 16)
-                container.runAction(SCNAction.repeatForever(rotate))
-            } else {
-                container.eulerAngles = SCNVector3(-0.35, 0.45, 0)
-            }
-        }
-
-        return SceneBundle(scene: scene, cameraNode: cameraNode)
+        return SceneBundle(scene: scene, cameraNode: cameraNode, framingSize: framingSize)
     }
 
     private func scheduleCameraControlIfNeeded() {
@@ -506,29 +511,36 @@ struct ExponentSceneView: View {
 }
 
 private struct SceneKitContainerView: UIViewRepresentable {
-    let scene: SCNScene
-    let pointOfView: SCNNode
+    let bundle: ExponentSceneView.SceneBundle
     let allowsCameraControl: Bool
 
-    func makeUIView(context: Context) -> SCNView {
-        let view = SCNView()
+    final class SceneView: SCNView {
+        var framingSize: CGSize?
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard let framingSize, bounds.width > 0, bounds.height > 0 else { return }
+            let aspect = bounds.width / bounds.height
+            let height = max(framingSize.height, framingSize.width / aspect)
+            // Orthographic scale is the visible half-height. Leave 8% on each side.
+            pointOfView?.camera?.orthographicScale = Double(height / (2 * 0.84))
+        }
+    }
+
+    func makeUIView(context: Context) -> SceneView {
+        let view = SceneView()
+        view.framingSize = bundle.framingSize
         view.backgroundColor = .clear
         view.autoenablesDefaultLighting = true
         view.rendersContinuously = false
         view.antialiasingMode = .multisampling2X
-        view.scene = scene
-        view.pointOfView = pointOfView
+        view.scene = bundle.scene
+        view.pointOfView = bundle.cameraNode
         view.allowsCameraControl = allowsCameraControl
         return view
     }
 
-    func updateUIView(_ uiView: SCNView, context: Context) {
-        if uiView.scene !== scene {
-            uiView.scene = scene
-            uiView.pointOfView = pointOfView
-        } else if uiView.pointOfView !== pointOfView {
-            uiView.pointOfView = pointOfView
-        }
+    func updateUIView(_ uiView: SceneView, context: Context) {
         if uiView.allowsCameraControl != allowsCameraControl {
             uiView.allowsCameraControl = allowsCameraControl
         }
