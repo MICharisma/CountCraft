@@ -9,10 +9,26 @@ struct LightningPreviewTests {
         for mode in [LightningPreview.Mode.explainers, .questions] {
             let preview = try #require(LightningPreview(mode: mode, rows: rows, columns: columns))
             #expect(preview.facts.count == 5)
+            #expect(preview.durationPerFact == .milliseconds(1_500))
             #expect(Set(preview.facts).count == 5)
             #expect(preview.facts.allSatisfy { rows.contains($0.a) && columns.contains($0.b) })
         }
-        #expect(LightningPreview.durationPerFact == .milliseconds(1_500))
+    }
+
+    @Test func customLengthAndTimingApplyToBothModes() throws {
+        for mode in [LightningPreview.Mode.explainers, .questions] {
+            let quick = try #require(LightningPreview(
+                mode: mode, rows: [7], columns: [8], factCount: 1, secondsPerFact: 0.5
+            ))
+            #expect(quick.facts == [MathFact(a: 7, b: 8)])
+            #expect(quick.durationPerFact == .milliseconds(500))
+
+            let longer = try #require(LightningPreview(
+                mode: mode, rows: [7], columns: [8], factCount: 20, secondsPerFact: 10
+            ))
+            #expect(longer.facts.count == 20)
+            #expect(longer.durationPerFact == .seconds(10))
+        }
     }
 
     @Test func smallScopesCycleWithoutAddingOtherFacts() throws {

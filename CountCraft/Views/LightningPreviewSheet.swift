@@ -27,7 +27,7 @@ struct LightningPreviewSheet: View {
         let clock = ContinuousClock()
         var deadline = clock.now
         for next in (index + 1)...preview.facts.count {
-            deadline += LightningPreview.durationPerFact
+            deadline += preview.durationPerFact
             do {
                 try await clock.sleep(until: deadline, tolerance: .milliseconds(10))
             } catch {

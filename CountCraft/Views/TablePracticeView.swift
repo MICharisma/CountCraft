@@ -17,6 +17,7 @@ struct TablePracticeView: View {
     @AppStorage("prefColorCodedNumbers") private var colorCodedNumbers = false
     @AppStorage("prefNumberFont") private var numberFontRaw = NumberFontChoice.rounded.rawValue
     @AppStorage("prefChoiceDifficulty") private var difficultyRaw = ChoiceDifficulty.medium.rawValue
+    private var previewPreferences = LightningPreviewPreferences()
     @AppStorage private var axisMinX: Int
     @AppStorage private var axisMaxX: Int
     @AppStorage private var axisMinY: Int
@@ -96,7 +97,7 @@ struct TablePracticeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu("Lightning preview", systemImage: "bolt.fill") {
-                        Section("\(LightningPreview.count) facts · 1.5 seconds each") {
+                        Section(previewPreferences.summary) {
                             Button("Explainers", systemImage: "lightbulb") {
                                 startPreview(.explainers)
                             }
@@ -271,10 +272,11 @@ struct TablePracticeView: View {
 
     private func startPreview(_ mode: LightningPreview.Mode) {
         guard let preview = LightningPreview(
-            mode: mode, rows: gridData.rowValues, columns: gridData.columnValues
+            mode: mode, rows: gridData.rowValues, columns: gridData.columnValues,
+            factCount: previewPreferences.factCount, secondsPerFact: previewPreferences.secondsPerFact
         ) else { return }
         stopAutoExplain()
-        // Keep the sheet transition from using part of the first fact’s 1.5 seconds.
+        // Keep the sheet transition from using part of the first fact’s display time.
         withTransaction(\.disablesAnimations, true) {
             activeSheet = TableSheetItem(mode: .lightning(preview))
         }

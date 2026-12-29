@@ -51,25 +51,32 @@ final class CountCraftUITests: XCTestCase {
     func testLightningPreviewReturnsToTheTableWithoutTakingAnAnswer() {
         let app = XCUIApplication()
         app.launchArguments = [
+            "-prefLightningFactCount", "3", "-prefLightningSecondsPerFact", "2",
             "-prefAxisMinX-multiplication", "8", "-prefAxisMaxX-multiplication", "8",
             "-prefAxisMinY-multiplication", "7", "-prefAxisMaxY-multiplication", "7"
         ]
         app.launch()
         app.buttons["Multiply"].firstMatch.tap()
+        app.buttons["Preferences"].firstMatch.tap()
+        XCTAssertEqual(app.steppers["Number of facts"].value as? String, "3")
+        XCTAssertEqual(app.steppers["Time per fact"].value as? String, "2 seconds")
+        app.buttons["Done"].firstMatch.tap()
+
         let preview = app.buttons["Lightning preview"].firstMatch
         let close = app.buttons["Close"].firstMatch
         let fact = app.buttons["7 times 8"].firstMatch
         let initialValue = fact.value as? String
 
         preview.tap()
+        XCTAssertTrue(app.staticTexts["3 facts · 2 seconds each"].exists)
         app.buttons["Questions"].tap()
         let question = app.descendants(matching: .any)["What is 7 times 8?"].firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["Submit"].exists)
         XCTAssertFalse(app.buttons["56"].exists)
         XCTAssertFalse(app.buttons["Show me how"].exists)
-        XCTAssertTrue(app.staticTexts["5 of 5"].waitForExistence(timeout: 8))
-        XCTAssertTrue(close.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["3 of 3"].waitForExistence(timeout: 6))
+        XCTAssertTrue(close.waitForNonExistence(timeout: 4))
         XCTAssertTrue(app.buttons["Auto explanations"].waitForExistence(timeout: 3))
         XCTAssertEqual(fact.value as? String, initialValue)
 

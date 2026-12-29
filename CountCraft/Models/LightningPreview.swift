@@ -3,17 +3,22 @@ struct LightningPreview {
         case explainers, questions
     }
 
-    static let count = 5
-    static let durationPerFact: Duration = .milliseconds(1_500)
+    static let defaultFactCount = 5
+    static let defaultSecondsPerFact = 1.5
 
     let mode: Mode
     let facts: [MathFact]
+    let durationPerFact: Duration
 
-    init?(mode: Mode, rows: [Int], columns: [Int]) {
+    init?(
+        mode: Mode, rows: [Int], columns: [Int],
+        factCount: Int = Self.defaultFactCount, secondsPerFact: Double = Self.defaultSecondsPerFact
+    ) {
         let pool = MathFact.table(rows: rows, columns: columns).shuffled()
-        guard !pool.isEmpty else { return nil }
+        guard !pool.isEmpty, factCount > 0, secondsPerFact > 0 else { return nil }
         self.mode = mode
+        durationPerFact = .seconds(secondsPerFact)
         // Small tables repeat only after every selected fact has appeared.
-        facts = (0..<Self.count).map { pool[$0 % pool.count] }
+        facts = (0..<factCount).map { pool[$0 % pool.count] }
     }
 }

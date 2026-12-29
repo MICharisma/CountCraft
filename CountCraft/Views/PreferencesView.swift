@@ -43,6 +43,8 @@ struct PreferencesView: View {
                     numberFontRaw: $numberFontRaw
                 )
 
+                PreferencesLightningPreviewSection()
+
                 PreferencesMultipleChoiceSection(
                     difficultyRaw: $difficultyRaw,
                     description: difficultyDescription
