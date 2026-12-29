@@ -14,7 +14,21 @@ struct PreferencesNumbersSection: View {
 
     var body: some View {
         Section("Numbers") {
-            Toggle("Color-code 0-12", isOn: $colorCodedNumbers)
+            Toggle("Color-code numbers", isOn: $colorCodedNumbers)
+            if colorCodedNumbers {
+                let style = NumberStyle(
+                    fontChoice: NumberFontChoice(rawValue: numberFontRaw) ?? .rounded,
+                    colorCoded: colorCodedNumbers
+                )
+                LabeledContent {
+                    style.joinedNumbers([17, 71, 77], separator: "   ")
+                        .font(style.font(size: 24))
+                } label: {
+                    Text("Striped tens, solid ones")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Toggle("Hints Shown", isOn: $hintsShown)
 
             Picker("Number Font", selection: $numberFontRaw) {

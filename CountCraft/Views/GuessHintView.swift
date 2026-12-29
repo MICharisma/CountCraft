@@ -25,123 +25,43 @@ struct GuessHintView: View {
         }
     }
 
-    private var expandedExponentView: some View {
-        let baseText = NumberFormatting.string(from: fact.a)
+    @ViewBuilder private var expandedExponentView: some View {
         if fact.b == 0 {
-            return AnyView(
-                VStack(spacing: 4) {
-                    numberStyle.outlinedNumberText(baseText, value: fact.a, role: .secondary)
-                    Rectangle()
-                        .frame(width: 40, height: 2)
-                        .foregroundColor(.secondary)
-                    numberStyle.outlinedNumberText(baseText, value: fact.a, role: .secondary)
-                }
-                .font(numberStyle.font(size: 22, weight: .semibold))
-            )
+            VStack(spacing: 4) {
+                numberStyle.numberText(fact.a, fallback: .secondary)
+                Rectangle()
+                    .frame(width: 40, height: 2)
+                    .foregroundStyle(.secondary)
+                numberStyle.numberText(fact.a, fallback: .secondary)
+            }
+            .font(numberStyle.font(size: 22))
+        } else {
+            repeatedText(fact.a, count: fact.b, separator: " x ")
+                .font(numberStyle.font(size: 22))
         }
-
-        return AnyView(
-            repeatedText(
-                valueText: baseText,
-                value: fact.a,
-                count: fact.b,
-                separator: " x ",
-                role: .secondary
-            )
-            .font(numberStyle.font(size: 22, weight: .semibold))
-        )
     }
 
     @ViewBuilder private var expandedMultiplicationView: some View {
         // Match the explanation's groups without giving away a single value as a hint.
         if fact.a > 1, fact.b > 0 {
-            repeatedText(
-                valueText: NumberFormatting.string(from: fact.b),
-                value: fact.b,
-                count: fact.a,
-                separator: " + ",
-                role: .secondary
-            )
-            .font(numberStyle.font(size: 22, weight: .semibold))
+            repeatedText(fact.b, count: fact.a, separator: " + ")
+                .font(numberStyle.font(size: 22))
         }
     }
 
     private var expandedAdditionView: some View {
-        let left = onesGroup(count: fact.a)
-        let right = onesGroup(count: fact.b)
-        return HStack(spacing: 8) {
-            numberStyle.outlinedNumberText(left, value: 1, role: .secondary)
+        HStack(spacing: 8) {
+            repeatedText(1, count: fact.a, separator: " ")
             Text(" ")
-                .foregroundColor(.secondary)
-            numberStyle.outlinedNumberText(right, value: 1, role: .secondary)
+            repeatedText(1, count: fact.b, separator: " ")
         }
-        .font(numberStyle.font(size: 20, weight: .semibold))
+        .font(numberStyle.font(size: 20))
     }
 
-    private func onesGroup(count: Int) -> String {
-        guard count > 0 else { return "0" }
-        return Array(repeating: "1", count: count).joined(separator: " ")
-    }
-
-    private func repeatedText(
-        valueText: String,
-        value: Int,
-        count: Int,
-        separator: String,
-        role: NumberStyle.Role
-    ) -> AnyView {
-        if count <= 0 {
-            return AnyView(
-                Text("0")
-                    .foregroundColor(.secondary)
-            )
-        }
-
-        var fill = AttributedString()
-        var inner = AttributedString()
-        var outer = AttributedString()
-        var hasInner = false
-        var hasOuter = false
-
-        for index in 0..<count {
-            if index > 0 {
-                var separatorText = AttributedString(separator)
-                separatorText.foregroundColor = .secondary
-                fill.append(separatorText)
-
-                appendClear(separator, to: &inner)
-                appendClear(separator, to: &outer)
-            }
-            fill.append(numberStyle.fillAttributedString(valueText, value: value, role: role))
-            if let innerSegment = numberStyle.innerOutlineAttributedString(valueText, value: value, role: role) {
-                inner.append(innerSegment)
-                hasInner = true
-            } else {
-                appendClear(valueText, to: &inner)
-            }
-            if let outerSegment = numberStyle.outerOutlineAttributedString(valueText, value: value, role: role) {
-                outer.append(outerSegment)
-                hasOuter = true
-            } else {
-                appendClear(valueText, to: &outer)
-            }
-        }
-
-        if hasInner || hasOuter {
-            return AnyView(
-                numberStyle.outlinedAttributedText(
-                    fill: fill,
-                    innerOutline: hasInner ? inner : nil,
-                    outerOutline: hasOuter ? outer : nil
-                )
-            )
-        }
-        return AnyView(Text(fill))
-    }
-
-    private func appendClear(_ text: String, to attributed: inout AttributedString) {
-        var clearText = AttributedString(text)
-        clearText.foregroundColor = .clear
-        attributed.append(clearText)
+    private func repeatedText(_ value: Int, count: Int, separator: String) -> Text {
+        guard count > 0 else { return numberStyle.numberText(0, fallback: .secondary) }
+        return numberStyle.joinedNumbers(
+            repeatElement(value, count: count), separator: separator, fallback: .secondary
+        )
     }
 }

@@ -17,7 +17,7 @@ struct GuessFreeEntryView: View {
         VStack(spacing: 16) {
             Group {
                 if !entryText.isEmpty {
-                    numberStyle.outlinedNumberText(entryValue)
+                    numberStyle.numberText(entryValue)
                 } else if let feedback {
                     Label(feedback, systemImage: "xmark.circle.fill")
                         .font(.headline)
@@ -34,9 +34,8 @@ struct GuessFreeEntryView: View {
             .padding(.horizontal, 12)
             .frame(maxWidth: 340)
             .frame(height: 56)
-            .background(Color(.tertiarySystemBackground))
+            .background(Color(.secondarySystemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .numberBorder(entryBorderColor, cornerRadius: 12)
 
             GuessKeypadView(
                 numberStyle: numberStyle,
@@ -62,11 +61,6 @@ struct GuessFreeEntryView: View {
 
     private var entryValue: Int {
         Int(entryText) ?? 0
-    }
-
-    private var entryBorderColor: Color? {
-        guard let value = Int(entryText) else { return nil }
-        return numberStyle.borderColor(for: value)
     }
 
     static func appending(_ digit: Int, to text: String) -> String {

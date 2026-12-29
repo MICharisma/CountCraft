@@ -9,25 +9,17 @@ import SwiftUI
 
 struct NumberStyling {
     static let palette: [Color] = [
-        .red, .orange, .yellow, .green, .mint, .pink, .cyan,
-        .blue, .indigo, .purple, .teal, .brown, .gray
+        .red, .orange, .yellow, .green, .mint, .pink, .cyan, .blue, .indigo, .purple
     ]
 
-    static func color(for value: Int, enabled: Bool) -> Color? {
-        guard enabled else { return nil }
-        let absolute = abs(value)
-        if absolute <= 12 {
-            return palette[absolute % palette.count]
-        }
-        let onesDigit = absolute % 10
-        return palette[onesDigit % palette.count]
-    }
+    let ones: Int
+    let tens: Int?
 
-    static func borderColor(for value: Int, enabled: Bool) -> Color? {
+    init?(_ value: Int, enabled: Bool) {
         guard enabled else { return nil }
-        let absolute = abs(value)
-        guard absolute >= 10 else { return nil }
-        let tensDigit = (absolute / 10) % 10
-        return palette[tensDigit % palette.count]
+        let magnitude = value.magnitude
+        ones = Int(magnitude % 10)
+        // Keep long, grouped answers in a single solid color.
+        tens = (10...99).contains(magnitude) ? Int(magnitude / 10) : nil
     }
 }

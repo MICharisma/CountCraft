@@ -25,31 +25,31 @@ struct ExplanationHeaderView: View {
                 Text("=")
                     .foregroundColor(.secondary)
                     .font(numberStyle.font(size: 28, weight: .semibold))
-                numberStyle.outlinedNumberText(operation.answer(for: fact))
+                numberStyle.numberText(operation.answer(for: fact))
                     .font(numberStyle.font(size: 28, weight: .semibold))
             }
         } else if operation == .sets {
             HStack(spacing: 4) {
                 Text("C(")
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(fact.b + 1)
+                numberStyle.numberText(fact.b + 1)
                 Text(",")
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(fact.a)
+                numberStyle.numberText(fact.a)
                 Text(") =")
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(operation.answer(for: fact))
+                numberStyle.numberText(operation.answer(for: fact))
             }
             .font(numberStyle.font(size: 26, weight: .semibold))
         } else {
             HStack(spacing: 8) {
-                numberStyle.outlinedNumberText(fact.a)
+                numberStyle.numberText(fact.a)
                 Text(operation.symbol)
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(fact.b)
+                numberStyle.numberText(fact.b)
                 Text("=")
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(operation.answer(for: fact))
+                numberStyle.numberText(operation.answer(for: fact))
             }
             .font(numberStyle.font(size: 28, weight: .semibold))
         }
@@ -63,9 +63,9 @@ struct ExplanationHeaderView: View {
         exponentOffset: CGFloat
     ) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 2) {
-            numberStyle.outlinedNumberText(base)
+            numberStyle.numberText(base)
                 .font(numberStyle.font(size: baseSize, weight: .semibold))
-            numberStyle.outlinedNumberText(exponent)
+            numberStyle.numberText(exponent)
                 .font(numberStyle.font(size: exponentSize, weight: .semibold))
                 .baselineOffset(exponentOffset)
         }

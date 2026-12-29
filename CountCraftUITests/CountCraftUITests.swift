@@ -32,6 +32,22 @@ final class CountCraftUITests: XCTestCase {
     }
 
     @MainActor
+    func testColorCodedDigitsKeepWholeAnswerAndHintLabels() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-prefColorCodedNumbers", "YES", "-prefHintsShown", "YES",
+            "-prefAxisMinX-multiplication", "12", "-prefAxisMaxX-multiplication", "12",
+            "-prefAxisMinY-multiplication", "3", "-prefAxisMaxY-multiplication", "3"
+        ]
+        app.launch()
+        app.buttons["Multiply"].firstMatch.tap()
+        app.buttons["Practice"].tap()
+        app.buttons["3 times 12"].tap()
+        XCTAssertTrue(app.buttons["36"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["12 + 12 + 12"].exists)
+    }
+
+    @MainActor
     func testPracticeHelpReturnsToAnEmptyQuestion() {
         let app = XCUIApplication()
         app.launchArguments = [

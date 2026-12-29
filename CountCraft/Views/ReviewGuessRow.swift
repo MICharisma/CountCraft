@@ -14,18 +14,18 @@ struct ReviewGuessRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            numberStyle.outlinedNumberText(guess.a)
+            numberStyle.numberText(guess.a)
                 .frame(width: ReviewColumns.operand, alignment: .leading)
 
             Text(operationSymbol)
                 .foregroundColor(.secondary)
                 .frame(width: ReviewColumns.operatorSymbol, alignment: .center)
 
-            numberStyle.outlinedNumberText(guess.b)
+            numberStyle.numberText(guess.b)
                 .frame(width: ReviewColumns.operand, alignment: .leading)
 
             if let answer = guess.userAnswer {
-                numberStyle.outlinedNumberText(answer)
+                numberStyle.numberText(answer)
                     .frame(width: ReviewColumns.guess, alignment: .leading)
             } else {
                 Text("—")
@@ -33,7 +33,7 @@ struct ReviewGuessRow: View {
                     .frame(width: ReviewColumns.guess, alignment: .leading)
             }
 
-            numberStyle.outlinedNumberText(guess.correctAnswer)
+            numberStyle.numberText(guess.correctAnswer)
                 .frame(width: ReviewColumns.answer, alignment: .leading)
 
             Image(systemName: guess.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")

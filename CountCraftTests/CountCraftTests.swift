@@ -139,12 +139,29 @@ struct CountCraftTests {
         #expect(digitsString == "\(value)")
     }
 
-    @Test func numberStylingRespectsBoundsAndToggle() {
-        #expect(NumberStyling.color(for: 5, enabled: false) == nil)
-        #expect(NumberStyling.color(for: 13, enabled: true) == NumberStyling.palette[3])
-        #expect(NumberStyling.borderColor(for: 5, enabled: true) == nil)
-        #expect(NumberStyling.borderColor(for: 13, enabled: true) == NumberStyling.palette[1])
-        #expect(NumberStyling.color(for: 0, enabled: true) != nil)
+    @Test func twoDigitNumbersUseTheirOwnTensAndOnes() throws {
+        for value in 10...99 {
+            let digits = try #require(NumberStyling(value, enabled: true))
+            #expect(digits.tens == value / 10)
+            #expect(digits.ones == value % 10)
+        }
+        let negative = try #require(NumberStyling(-42, enabled: true))
+        #expect(negative.tens == 4)
+        #expect(negative.ones == 2)
+    }
+
+    @Test func singleDigitsAndLongAnswersStaySolid() throws {
+        for value in [0, 9, 100, 144, 1_234, Int.min] {
+            let digits = try #require(NumberStyling(value, enabled: true))
+            #expect(digits.tens == nil)
+            #expect(digits.ones == Int(value.magnitude % 10))
+        }
+    }
+
+    @Test func disablingNumberColorsDisablesBothPlaces() {
+        for value in [0, 11, 42, 144] {
+            #expect(NumberStyling(value, enabled: false) == nil)
+        }
     }
 
     @Test func combinatoricsChooseSymmetry() {

@@ -42,11 +42,11 @@ struct ExplanationSheet: View {
 
     private var additionExplanation: some View {
         HStack(alignment: .top, spacing: 16) {
-            bankColumn(label: NumberFormatting.string(from: fact.a), value: fact.a)
+            bankColumn(value: fact.a)
             Text("+")
                 .font(numberStyle.font(size: 24, weight: .semibold))
                 .foregroundColor(.secondary)
-            bankColumn(label: NumberFormatting.string(from: fact.b), value: fact.b)
+            bankColumn(value: fact.b)
         }
         .frame(maxWidth: .infinity)
     }
@@ -131,9 +131,9 @@ struct ExplanationSheet: View {
         }
     }
 
-    private func bankColumn(label: String, value: Int) -> some View {
+    private func bankColumn(value: Int) -> some View {
         VStack(spacing: 8) {
-            numberStyle.outlinedNumberText(label, value: value)
+            numberStyle.numberText(value)
                 .font(numberStyle.font(size: 18, weight: .semibold))
             FitSquareGrid(
                 count: value,

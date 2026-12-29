@@ -64,21 +64,15 @@ struct MathGrid<Cell: View>: View {
     }
 
     private func header(value: Int, width: CGFloat, height: CGFloat, isRow: Bool = false) -> some View {
-        let digits = NumberFormatting.string(from: value)
-        let label = isRow && probabilityFormat != nil ? "≥\(digits)" : digits
-        return Group {
-            if numberStyle.colorCoded {
-                numberStyle.outlinedNumberText(label, value: value)
-            } else {
-                Text(label)
-                    .foregroundStyle(tint.mix(with: .primary, by: 0.35))
-            }
-        }
-        .padding(.horizontal, 3)
-        .frame(width: width, height: height)
-        .background(tint.opacity(0.13), in: .rect(cornerRadius: 11))
-        .numberBorder(numberStyle.borderColor(for: value), cornerRadius: 11)
-        .accessibilityAddTraits(.isHeader)
+        let tintColor = tint.mix(with: .primary, by: 0.35)
+        let digits = numberStyle.numberText(value, fallback: tintColor)
+        let label = isRow && probabilityFormat != nil ? Text("≥\(digits)") : digits
+        return label
+            .foregroundStyle(tintColor)
+            .padding(.horizontal, 3)
+            .frame(width: width, height: height)
+            .background(tint.opacity(0.13), in: .rect(cornerRadius: 11))
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

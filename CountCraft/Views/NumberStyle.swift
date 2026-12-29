@@ -6,154 +6,79 @@
 //
 
 import SwiftUI
-import UIKit
 
 struct NumberStyle: Equatable {
     let fontChoice: NumberFontChoice
     let colorCoded: Bool
-
-    enum Role {
-        case primary
-        case secondary
-    }
-
-    private static let innerOutlineRadius = 1
-    private static let outerOutlineRadius = 2
-    private static let outerStrokeAlpha: CGFloat = 0.95
-    private static let innerOffsets = outlineOffsets(radius: innerOutlineRadius)
-    private static let outerOffsets = outlineOffsets(radius: outerOutlineRadius)
 
     func font(size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         fontChoice.font(size: size, weight: weight)
     }
 
     func color(for value: Int) -> Color? {
-        NumberStyling.color(for: value, enabled: colorCoded)
-    }
-
-    func borderColor(for value: Int) -> Color? {
-        NumberStyling.borderColor(for: value, enabled: colorCoded)
-    }
-
-    @ViewBuilder
-    func outlinedNumberText(_ value: Int, role: Role = .primary) -> some View {
-        outlinedNumberText(NumberFormatting.string(from: value), value: value, role: role)
-    }
-
-    @ViewBuilder
-    func outlinedNumberText(_ text: String, value: Int, role: Role = .primary) -> some View {
-        let fill = fillAttributedString(text, value: value, role: role)
-        let innerOutline = innerOutlineAttributedString(text, value: value, role: role)
-        let outerOutline = outerOutlineAttributedString(text, value: value, role: role)
-        outlinedAttributedText(fill: fill, innerOutline: innerOutline, outerOutline: outerOutline)
-    }
-
-    @ViewBuilder
-    func outlinedAttributedText(
-        fill: AttributedString,
-        innerOutline: AttributedString?,
-        outerOutline: AttributedString?
-    ) -> some View {
-        Text(fill)
-            .background(outlineLayer(outerOutline, offsets: Self.outerOffsets))
-            .background(outlineLayer(innerOutline, offsets: Self.innerOffsets))
-    }
-
-    func primaryColor(for value: Int) -> Color {
-        color(for: value) ?? .primary
+        guard let digits = NumberStyling(value, enabled: colorCoded) else { return nil }
+        return NumberStyling.palette[digits.ones]
     }
 
     func secondaryColor(for value: Int) -> Color {
         color(for: value) ?? .secondary
     }
 
-    func fillAttributedString(_ text: String, value: Int, role: Role = .primary) -> AttributedString {
-        let fallback: Color = role == .primary ? .primary : .secondary
-        let fill = color(for: value) ?? fallback
-        var attributed = AttributedString(text)
-        attributed.foregroundColor = fill
-        return attributed
+    func numberText(_ value: Int, fallback: Color = .primary) -> Text {
+        let label = NumberFormatting.string(from: value)
+        guard let digits = NumberStyling(value, enabled: colorCoded) else {
+            return Text(label).foregroundStyle(fallback)
+        }
+
+        let ink = Self.inks[digits.ones]
+        guard let tens = digits.tens else {
+            return Text(label).foregroundStyle(ink)
+        }
+
+        let sign = Text(String(label.dropLast(2))).foregroundStyle(fallback)
+        let left = Text(String(label.dropLast().suffix(1))).foregroundStyle(Self.stripes[tens])
+        let right = Text(String(label.suffix(1))).foregroundStyle(ink)
+        return Text("\(sign)\(left)\(right)")
     }
 
-    func innerOutlineAttributedString(
-        _ text: String,
-        value: Int,
-        role: Role = .primary
-    ) -> AttributedString? {
-        outlineAttributedString(
-            text,
-            value: value,
-            role: role,
-            alpha: 1
-        )
-    }
-
-    func outerOutlineAttributedString(
-        _ text: String,
-        value: Int,
-        role: Role = .primary
-    ) -> AttributedString? {
-        outlineAttributedString(
-            text,
-            value: value,
-            role: role,
-            alpha: Self.outerStrokeAlpha
-        )
-    }
-
-    private func outlineAttributedString(
-        _ text: String,
-        value: Int,
-        role: Role,
-        alpha: CGFloat
-    ) -> AttributedString? {
-        guard abs(value) < 100 else { return nil }
-        guard let stroke = borderColor(for: value) else { return nil }
-        let strokeUIColor = UIColor(stroke).withAlphaComponent(alpha)
-        var attributed = AttributedString(text)
-        attributed.foregroundColor = Color(strokeUIColor)
-        return attributed
-    }
-
-    @ViewBuilder
-    private func outlineLayer(_ outline: AttributedString?, offsets: [CGSize]) -> some View {
-        if let outline {
-            ZStack {
-                ForEach(offsets.indices, id: \.self) { index in
-                    let offset = offsets[index]
-                    Text(outline)
-                        .offset(x: offset.width, y: offset.height)
-                }
-            }
+    func joinedNumbers(_ values: some Collection<Int>, separator: String, fallback: Color = .primary) -> Text {
+        guard let first = values.first else { return Text("") }
+        let symbol = Text(separator).foregroundStyle(Color.secondary)
+        return values.dropFirst().reduce(numberText(first, fallback: fallback)) { result, value in
+            Text("\(result)\(symbol)\(numberText(value, fallback: fallback))")
         }
     }
 
-    private static func outlineOffsets(radius: Int) -> [CGSize] {
-        guard radius > 0 else { return [] }
-        var offsets: [CGSize] = []
-        for dx in -radius...radius {
-            for dy in -radius...radius {
-                if dx == 0 && dy == 0 { continue }
-                if max(abs(dx), abs(dy)) == radius {
-                    offsets.append(CGSize(width: CGFloat(dx), height: CGFloat(dy)))
-                }
-            }
+    // The lighter hues need more contrast on tinted table headers.
+    private static let inks = NumberStyling.palette.map { color in
+        let amount = switch color {
+        case .yellow: 0.40
+        case .orange, .green, .mint, .cyan: 0.32
+        default: 0.24
         }
-        return offsets
+        return color.mix(with: .primary, by: amount)
     }
 
-}
-
-extension View {
-    @ViewBuilder
-    func numberBorder(_ color: Color?, cornerRadius: CGFloat, lineWidth: CGFloat = 2) -> some View {
-        if let color {
-            overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(color, lineWidth: lineWidth)
+    // A small repeating tile keeps the hatch spacing independent of the length of a hint or set.
+    private static let stripes = inks.map { ink in
+        let size = CGSize(width: 6, height: 6)
+        return ImagePaint(image: Image(size: size, opaque: true) { context in
+            let stripe = ink.mix(with: .primary, by: context.environment.colorScheme == .dark ? 0.8 : 0.42)
+            let gradient = Gradient(stops: [
+                .init(color: ink, location: 0.52),
+                .init(color: stripe, location: 0.62),
+                .init(color: stripe, location: 0.90),
+                .init(color: ink, location: 1)
+            ])
+            context.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .linearGradient(
+                    gradient,
+                    startPoint: CGPoint(x: 0, y: size.height / 2),
+                    endPoint: CGPoint(x: size.width / 2, y: 0),
+                    options: .repeat
+                )
             )
-        } else {
-            self
-        }
+        })
     }
 }

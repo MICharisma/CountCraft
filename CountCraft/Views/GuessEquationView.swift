@@ -16,24 +16,24 @@ struct GuessEquationView: View {
     var body: some View {
         HStack(spacing: 8) {
             if operation == .exponent {
-                numberStyle.outlinedNumberText(fact.a)
-                numberStyle.outlinedNumberText(fact.b)
+                numberStyle.numberText(fact.a)
+                numberStyle.numberText(fact.b)
                     .font(numberStyle.font(size: 20, weight: .semibold))
                     .baselineOffset(16)
             } else if operation == .sets {
                 Text("C(")
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(fact.b + 1)
+                numberStyle.numberText(fact.b + 1)
                 Text(",")
                     .foregroundColor(.secondary)
-                numberStyle.outlinedNumberText(fact.a)
+                numberStyle.numberText(fact.a)
                 Text(")")
                     .foregroundColor(.secondary)
             } else {
-                numberStyle.outlinedNumberText(fact.a)
+                numberStyle.numberText(fact.a)
                 Text(operation.symbol)
                     .foregroundColor(.primary)
-                numberStyle.outlinedNumberText(fact.b)
+                numberStyle.numberText(fact.b)
             }
             Text("=")
                 .foregroundColor(.primary)

@@ -20,13 +20,12 @@ struct GuessChoiceListView: View {
                 Button {
                     onSelect(option)
                 } label: {
-                    numberStyle.outlinedNumberText(option)
+                    numberStyle.numberText(option)
                         .font(numberStyle.font(size: 22, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(missed ? Color.red.opacity(0.15) : Color(.tertiarySystemBackground))
+                        .background(missed ? Color.red.opacity(0.15) : Color(.secondarySystemBackground))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .numberBorder(numberStyle.borderColor(for: option), cornerRadius: 14)
                         .overlay(alignment: .trailing) {
                             if missed {
                                 Image(systemName: "xmark.circle.fill")
