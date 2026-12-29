@@ -85,7 +85,7 @@ struct TablePracticeView: View {
                     rowValues: gridData.rowValues,
                     columnValues: gridData.columnValues,
                     statsByFact: gridData.statsByFact,
-                    answersShown: answersShown,
+                    answersShown: showGridAnswers,
                     numberStyle: numberStyle,
                     onSelectFact: { fact in
                         stopAutoExplain()
@@ -94,6 +94,18 @@ struct TablePracticeView: View {
                 )
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu("Lightning preview", systemImage: "bolt.fill") {
+                        Section("\(LightningPreview.count) facts · 1.5 seconds each") {
+                            Button("Explainers", systemImage: "lightbulb") {
+                                startPreview(.explainers)
+                            }
+                            Button("Questions", systemImage: "questionmark.bubble") {
+                                startPreview(.questions)
+                            }
+                        }
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Preferences", systemImage: "gearshape") {
                         showingPreferences = true
@@ -102,6 +114,8 @@ struct TablePracticeView: View {
             }
             .sheet(item: $activeSheet) { item in
                 switch item.mode {
+                case .lightning(let preview):
+                    LightningPreviewSheet(operation: operation, numberStyle: numberStyle, preview: preview)
                 case .guess(let fact):
                     GuessSheet(
                         operation: operation,
@@ -247,6 +261,25 @@ struct TablePracticeView: View {
         }
     }
 
+    private var showGridAnswers: Bool {
+        // The edges of the table are still visible behind a sheet on iPad.
+        if case .lightning(let preview) = activeSheet?.mode, preview.mode == .questions {
+            return false
+        }
+        return answersShown
+    }
+
+    private func startPreview(_ mode: LightningPreview.Mode) {
+        guard let preview = LightningPreview(
+            mode: mode, rows: gridData.rowValues, columns: gridData.columnValues
+        ) else { return }
+        stopAutoExplain()
+        // Keep the sheet transition from using part of the first fact’s 1.5 seconds.
+        withTransaction(\.disablesAnimations, true) {
+            activeSheet = TableSheetItem(mode: .lightning(preview))
+        }
+    }
+
     private func toggleAutoExplain() {
         if isAutoExplaining {
             stopAutoExplain()
@@ -280,11 +313,7 @@ struct TablePracticeView: View {
     }
 
     private func randomFact(excluding fact: MathFact?) -> MathFact? {
-        let facts = gridData.rowValues.flatMap { row in
-            gridData.columnValues.map { column in
-                MathFact(a: row, b: column)
-            }
-        }
+        let facts = MathFact.table(rows: gridData.rowValues, columns: gridData.columnValues)
         guard !facts.isEmpty else { return nil }
         guard let fact, facts.count > 1 else { return facts.randomElement() }
         var next = fact
@@ -394,6 +423,7 @@ private struct TablePracticeGridHost: View, Equatable {
 }
 
 private enum TableSheetMode {
+    case lightning(LightningPreview)
     case guess(MathFact)
     case explain(MathFact)
     case round(PracticeRound)

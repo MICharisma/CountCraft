@@ -11,6 +11,7 @@ struct GuessEquationView: View {
     let operation: OperationType
     let fact: MathFact
     let numberStyle: NumberStyle
+    var scale: CGFloat = 1
     @AccessibilityFocusState(for: .voiceOver) private var questionFocused: Bool
 
     var body: some View {
@@ -18,8 +19,8 @@ struct GuessEquationView: View {
             if operation == .exponent {
                 numberStyle.numberText(fact.a)
                 numberStyle.numberText(fact.b)
-                    .font(numberStyle.font(size: 20, weight: .semibold))
-                    .baselineOffset(16)
+                    .font(numberStyle.font(size: 20 * scale, weight: .semibold))
+                    .baselineOffset(16 * scale)
             } else if operation == .sets {
                 Text("C(")
                     .foregroundColor(.secondary)
@@ -40,7 +41,7 @@ struct GuessEquationView: View {
             Text("?")
                 .foregroundColor(.primary)
         }
-        .font(numberStyle.font(size: 34, weight: .semibold))
+        .font(numberStyle.font(size: 34 * scale, weight: .semibold))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("What is \(operation.accessibleFact(fact))?")
         .accessibilityAddTraits(.isHeader)

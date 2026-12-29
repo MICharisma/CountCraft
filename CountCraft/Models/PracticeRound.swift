@@ -11,9 +11,7 @@ struct PracticeRound {
     private var currentResult = Result.firstTry
 
     init(rows: [Int], columns: [Int]) {
-        pool = rows.flatMap { row in
-            columns.map { column in MathFact(a: row, b: column) }
-        }
+        pool = MathFact.table(rows: rows, columns: columns)
         restart()
     }
 

@@ -12,6 +12,12 @@ struct MathFact: Identifiable, Hashable {
     let b: Int
 
     var id: String { "\(a)-\(b)" }
+
+    static func table(rows: [Int], columns: [Int]) -> [MathFact] {
+        rows.flatMap { row in
+            columns.map { column in MathFact(a: row, b: column) }
+        }
+    }
 }
 
 struct FactKey: Hashable {
