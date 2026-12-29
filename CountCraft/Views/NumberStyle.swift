@@ -35,10 +35,14 @@ struct NumberStyle: Equatable {
             return Text(label).foregroundStyle(ink)
         }
 
-        let sign = Text(String(label.dropLast(2))).foregroundStyle(fallback)
-        let left = Text(String(label.dropLast().suffix(1))).foregroundStyle(Self.stripes[tens])
-        let right = Text(String(label.suffix(1))).foregroundStyle(ink)
-        return Text("\(sign)\(left)\(right)")
+        let sign = Text(String(label.dropLast(digits.hundreds == nil ? 2 : 3))).foregroundStyle(fallback)
+        let tensText = Text(String(label.dropLast().suffix(1))).foregroundStyle(Self.stripes[tens])
+        let onesText = Text(String(label.suffix(1))).foregroundStyle(ink)
+        if let hundreds = digits.hundreds {
+            let hundredsText = Text(String(label.dropLast(2).suffix(1))).foregroundStyle(Self.dots[hundreds])
+            return Text("\(sign)\(hundredsText)\(tensText)\(onesText)")
+        }
+        return Text("\(sign)\(tensText)\(onesText)")
     }
 
     func joinedNumbers(_ values: some Collection<Int>, separator: String, fallback: Color = .primary) -> Text {
@@ -57,6 +61,17 @@ struct NumberStyle: Equatable {
         default: 0.24
         }
         return color.mix(with: .primary, by: amount)
+    }
+
+    // Stagger the dots so even a narrow stroke like the stem of a 1 catches them.
+    private static let dots = inks.map { ink in
+        let size = CGSize(width: 4, height: 6)
+        return ImagePaint(image: Image(size: size, opaque: true) { context in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ink))
+            let dot = ink.mix(with: .primary, by: context.environment.colorScheme == .dark ? 0.9 : 0.58)
+            context.fill(Path(ellipseIn: CGRect(x: 0, y: 0.5, width: 2, height: 2)), with: .color(dot))
+            context.fill(Path(ellipseIn: CGRect(x: 2, y: 3.5, width: 2, height: 2)), with: .color(dot))
+        })
     }
 
     // A small repeating tile keeps the hatch spacing independent of the length of a hint or set.

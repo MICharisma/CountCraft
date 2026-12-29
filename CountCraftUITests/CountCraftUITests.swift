@@ -36,15 +36,15 @@ final class CountCraftUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-prefColorCodedNumbers", "YES", "-prefHintsShown", "YES",
-            "-prefAxisMinX-multiplication", "12", "-prefAxisMaxX-multiplication", "12",
+            "-prefAxisMinX-multiplication", "37", "-prefAxisMaxX-multiplication", "37",
             "-prefAxisMinY-multiplication", "3", "-prefAxisMaxY-multiplication", "3"
         ]
         app.launch()
         app.buttons["Multiply"].firstMatch.tap()
         app.buttons["Practice"].tap()
-        app.buttons["3 times 12"].tap()
-        XCTAssertTrue(app.buttons["36"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["12 + 12 + 12"].exists)
+        app.buttons["3 times 37"].tap()
+        XCTAssertTrue(app.buttons["111"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["37 + 37 + 37"].exists)
     }
 
     @MainActor

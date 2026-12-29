@@ -142,6 +142,7 @@ struct CountCraftTests {
     @Test func twoDigitNumbersUseTheirOwnTensAndOnes() throws {
         for value in 10...99 {
             let digits = try #require(NumberStyling(value, enabled: true))
+            #expect(digits.hundreds == nil)
             #expect(digits.tens == value / 10)
             #expect(digits.ones == value % 10)
         }
@@ -150,15 +151,28 @@ struct CountCraftTests {
         #expect(negative.ones == 2)
     }
 
-    @Test func singleDigitsAndLongAnswersStaySolid() throws {
-        for value in [0, 9, 100, 144, 1_234, Int.min] {
+    @Test func threeDigitNumbersUseAllThreePlacesIncludingZeros() throws {
+        for value in 100...999 {
             let digits = try #require(NumberStyling(value, enabled: true))
+            let places = [digits.hundreds, digits.tens, digits.ones].compactMap { $0 }
+            #expect(places == String(value).compactMap(\.wholeNumberValue))
+        }
+        let negative = try #require(NumberStyling(-105, enabled: true))
+        #expect(negative.hundreds == 1)
+        #expect(negative.tens == 0)
+        #expect(negative.ones == 5)
+    }
+
+    @Test func singleDigitsAndLongAnswersStaySolid() throws {
+        for value in [0, 9, 1_000, 1_234, Int.min] {
+            let digits = try #require(NumberStyling(value, enabled: true))
+            #expect(digits.hundreds == nil)
             #expect(digits.tens == nil)
             #expect(digits.ones == Int(value.magnitude % 10))
         }
     }
 
-    @Test func disablingNumberColorsDisablesBothPlaces() {
+    @Test func disablingNumberColorsDisablesAllPlaces() {
         for value in [0, 11, 42, 144] {
             #expect(NumberStyling(value, enabled: false) == nil)
         }

@@ -21,10 +21,10 @@ struct PreferencesNumbersSection: View {
                     colorCoded: colorCodedNumbers
                 )
                 LabeledContent {
-                    style.joinedNumbers([17, 71, 77], separator: "   ")
+                    style.joinedNumbers([7, 17, 317], separator: "   ")
                         .font(style.font(size: 24))
                 } label: {
-                    Text("Striped tens, solid ones")
+                    Text("Dotted hundreds, striped tens, solid ones")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

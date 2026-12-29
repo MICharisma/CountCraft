@@ -14,12 +14,14 @@ struct NumberStyling {
 
     let ones: Int
     let tens: Int?
+    let hundreds: Int?
 
     init?(_ value: Int, enabled: Bool) {
         guard enabled else { return nil }
         let magnitude = value.magnitude
         ones = Int(magnitude % 10)
         // Keep long, grouped answers in a single solid color.
-        tens = (10...99).contains(magnitude) ? Int(magnitude / 10) : nil
+        tens = (10...999).contains(magnitude) ? Int(magnitude / 10 % 10) : nil
+        hundreds = (100...999).contains(magnitude) ? Int(magnitude / 100) : nil
     }
 }
