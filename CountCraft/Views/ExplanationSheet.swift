@@ -23,13 +23,18 @@ struct ExplanationSheet: View {
                     fact: fact,
                     numberStyle: numberStyle
                 )
+                .frame(maxWidth: .infinity)
+                .overlay {
+                    if operation == .squares { navigation }
+                }
                 ZStack {
                     let isWideOperation = operation == .exponent || operation == .sets
+                    let gridNavigation = operation == .squares ? nil : navigation
                     explanationContent
                         .frame(maxWidth: isWideOperation ? .infinity : 520)
                         .padding(.horizontal, isWideOperation ? 16 : 24)
-                        .padding(.top, navigation == nil ? 0 : (isWideOperation ? 48 : 28))
-                    navigation
+                        .padding(.top, gridNavigation == nil ? 0 : (isWideOperation ? 48 : 28))
+                    gridNavigation
                 }
                 .frame(
                     maxWidth: .infinity,
@@ -80,6 +85,8 @@ struct ExplanationSheet: View {
             return AnyView(multiplicationExplanation)
         case .exponent:
             return AnyView(exponentExplanation)
+        case .squares:
+            return AnyView(SquareExplanationView(base: fact.a, numberStyle: numberStyle))
         case .sets:
             return AnyView(setsExplanation)
         }

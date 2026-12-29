@@ -73,7 +73,7 @@ struct TablePracticeControlsView: View {
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(operation.title) Tables")
+            Text(operation == .squares ? "Squares 1–100" : "\(operation.title) Tables")
                 .font(.largeTitle.bold())
                 .fontDesign(.rounded)
                 .accessibilityAddTraits(.isHeader)
@@ -92,6 +92,7 @@ struct TablePracticeControlsView: View {
         case .addition: return "Tap a sum to see the two groups."
         case .multiplication: return "Tap a product to see its groups and grid."
         case .exponent: return "Tap a power to explore it in 3D."
+        case .squares: return "Tap a square to see how it grows."
         case .sets: return "Tap a count to see the subsets."
         }
     }

@@ -16,7 +16,7 @@ struct GuessEquationView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if operation == .exponent {
+            if operation.usesExponentNotation {
                 numberStyle.numberText(fact.a)
                 numberStyle.numberText(fact.b)
                     .font(numberStyle.font(size: 20 * scale, weight: .semibold))

@@ -11,16 +11,25 @@ enum OperationType: String, CaseIterable, Identifiable {
     case addition
     case multiplication
     case exponent
+    case squares
     case sets
 
     var id: String { rawValue }
 
     var operandRange: ClosedRange<Int> {
-        self == .exponent ? 0...12 : 0...40
+        switch self {
+        case .exponent: 0...12
+        case .squares: 1...100
+        case .addition, .multiplication, .sets: 0...40
+        }
+    }
+
+    var usesExponentNotation: Bool {
+        self == .exponent || self == .squares
     }
 
     func supports(_ fact: MathFact) -> Bool {
-        operandRange.contains(fact.a) && operandRange.contains(fact.b)
+        operandRange.contains(fact.a) && (self == .squares ? fact.b == 2 : operandRange.contains(fact.b))
     }
 
     func axisValues(minValue: Int, maxValue: Int, step: Int) -> [Int] {
@@ -38,6 +47,8 @@ enum OperationType: String, CaseIterable, Identifiable {
             return "Multiply"
         case .exponent:
             return "Exponents"
+        case .squares:
+            return "Squares"
         case .sets:
             return "Sets"
         }
@@ -49,7 +60,7 @@ enum OperationType: String, CaseIterable, Identifiable {
             return "+"
         case .multiplication:
             return "x"
-        case .exponent:
+        case .exponent, .squares:
             return "^"
         case .sets:
             return "C"
@@ -64,6 +75,8 @@ enum OperationType: String, CaseIterable, Identifiable {
             return 144
         case .exponent:
             return 1000000
+        case .squares:
+            return 10_000
         case .sets:
             return 1716
         }
@@ -79,6 +92,8 @@ extension OperationType {
             return fact.a * fact.b
         case .exponent:
             return integerPower(base: fact.a, exponent: fact.b)
+        case .squares:
+            return fact.a * fact.a
         case .sets:
             return combinationsCount(setSize: fact.a, maxElement: fact.b)
         }

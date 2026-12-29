@@ -16,6 +16,9 @@ struct GuessHintView: View {
         switch operation {
         case .exponent:
             expandedExponentView
+        case .squares:
+            repeatedText(fact.a, count: 2, separator: " × ")
+                .font(numberStyle.font(size: 22))
         case .multiplication:
             expandedMultiplicationView
         case .addition:

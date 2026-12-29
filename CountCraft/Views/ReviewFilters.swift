@@ -78,6 +78,7 @@ enum OperationFilter: String, CaseIterable, Identifiable {
     case addition
     case multiplication
     case exponent
+    case squares
     case sets
 
     var id: String { rawValue }
@@ -92,26 +93,15 @@ enum OperationFilter: String, CaseIterable, Identifiable {
             return "Multiply"
         case .exponent:
             return "Exponent"
+        case .squares:
+            return "Squares"
         case .sets:
             return "Sets"
         }
     }
 
     func matches(_ guess: PracticeGuess) -> Bool {
-        guard case .all = self else {
-            let operation = OperationType(rawValue: guess.operation)
-            if self == .addition {
-                return operation == .addition
-            }
-            if self == .multiplication {
-                return operation == .multiplication
-            }
-            if self == .exponent {
-                return operation == .exponent
-            }
-            return operation == .sets
-        }
-        return true
+        self == .all || guess.operation == rawValue
     }
 
     var symbolLabel: String {
@@ -124,6 +114,8 @@ enum OperationFilter: String, CaseIterable, Identifiable {
             return "x"
         case .exponent:
             return "^"
+        case .squares:
+            return "²"
         case .sets:
             return "C"
         }

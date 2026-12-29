@@ -66,6 +66,20 @@ struct ContentView: View {
             }
             .tag(TabSelection.exponent)
 
+            LazyTabItem(selection: selectedTab, tag: .squares) {
+                TablePracticeView(
+                    operation: .squares,
+                    guesses: guessesByOperation[OperationType.squares.rawValue] ?? [],
+                    profile: currentProfile,
+                    onGuess: recordGuess,
+                    pendingExplanation: pendingBinding(for: .squares)
+                )
+            }
+            .tabItem {
+                Label("Squares", systemImage: "square.grid.3x3")
+            }
+            .tag(TabSelection.squares)
+
             LazyTabItem(selection: selectedTab, tag: .sets) {
                 TablePracticeView(
                     operation: .sets,
@@ -118,6 +132,8 @@ struct ContentView: View {
             selectedTab = .multiplication
         case .exponent:
             selectedTab = .exponent
+        case .squares:
+            selectedTab = .squares
         case .sets:
             selectedTab = .sets
         }
@@ -169,6 +185,7 @@ private enum TabSelection: Hashable {
     case addition
     case multiplication
     case exponent
+    case squares
     case sets
     case review
     case probability

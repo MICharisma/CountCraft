@@ -98,7 +98,7 @@ struct PracticeRoundSheet: View {
     private func resultRow(fact: MathFact, result: PracticeRound.Result) -> some View {
         HStack {
             Group {
-                if operation == .exponent {
+                if operation.usesExponentNotation {
                     HStack(spacing: 1) {
                         Text("\(fact.a)")
                         Text("\(fact.b)").font(.caption.bold()).baselineOffset(8)

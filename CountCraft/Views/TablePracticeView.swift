@@ -137,9 +137,8 @@ struct TablePracticeView: View {
                         onSubmit: recordGuess(for:userAnswer:)
                     )
                 case .explain(let fact):
-                    explorableFact(fact) { newFact in
-                        activeSheet = TableSheetItem(mode: .explain(newFact))
-                    }
+                    ExplanationPager(fact: fact, content: explorableFact)
+                        .presentationDragIndicator(operation == .squares ? .visible : .automatic)
                 }
             }
             .sheet(isPresented: $showingPreferences) {
@@ -335,8 +334,11 @@ struct TablePracticeView: View {
         let usesStep = operation == .addition || operation == .multiplication
         let stepX = usesStep ? axis.stepX : 1
         let stepY = usesStep ? axis.stepY : 1
-        let rowValues = operation.axisValues(minValue: axis.minY, maxValue: axis.maxY, step: stepY)
-        let columnValues = operation.axisValues(minValue: axis.minX, maxValue: axis.maxX, step: stepX)
+        // Each base pairs with just one exponent, including in rounds and previews.
+        let rowValues = operation == .squares ? Array(operation.operandRange)
+            : operation.axisValues(minValue: axis.minY, maxValue: axis.maxY, step: stepY)
+        let columnValues = operation == .squares ? [2]
+            : operation.axisValues(minValue: axis.minX, maxValue: axis.maxX, step: stepX)
         let rowSet = Set(rowValues)
         let columnSet = Set(columnValues)
         var attempts = 0
@@ -421,6 +423,17 @@ private struct TablePracticeGridHost: View, Equatable {
             numberStyle: numberStyle,
             onSelectFact: onSelectFact
         )
+    }
+}
+
+// Change the fact inside the open sheet so stepping through the grid doesn't present a new sheet.
+private struct ExplanationPager<Content: View>: View {
+    @State var fact: MathFact
+    let content: (MathFact, @escaping (MathFact) -> Void) -> Content
+
+    var body: some View {
+        content(fact) { fact = $0 }
+            .id(fact)
     }
 }
 

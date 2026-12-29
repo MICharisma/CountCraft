@@ -16,6 +16,29 @@ struct ExplanationNavigationArrows: View {
     let onSwitchOperation: ((OperationType) -> Void)?
 
     var body: some View {
+        if operation == .squares {
+            HStack {
+                Button("Previous square", systemImage: "chevron.left") {
+                    move(rowDelta: -1, colDelta: 0)
+                }
+                .disabled(!canMove(rowDelta: -1, colDelta: 0))
+                Spacer()
+                Button("Next square", systemImage: "chevron.right") {
+                    move(rowDelta: 1, colDelta: 0)
+                }
+                .disabled(!canMove(rowDelta: 1, colDelta: 0))
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
+            .tint(operation.gridTint)
+        } else {
+            tableArrows
+        }
+    }
+
+    private var tableArrows: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let height = proxy.size.height
@@ -151,7 +174,7 @@ struct ExplanationNavigationArrows: View {
 
     private var switchLeftTarget: OperationType? {
         switch operation {
-        case .addition:
+        case .addition, .squares:
             return nil
         case .multiplication:
             return .addition
@@ -170,7 +193,7 @@ struct ExplanationNavigationArrows: View {
             return .exponent
         case .exponent:
             return .sets
-        case .sets:
+        case .sets, .squares:
             return nil
         }
     }

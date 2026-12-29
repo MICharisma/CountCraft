@@ -13,7 +13,7 @@ struct ExplanationHeaderView: View {
     let numberStyle: NumberStyle
 
     var body: some View {
-        if operation == .exponent {
+        if operation.usesExponentNotation {
             HStack(spacing: 6) {
                 exponentSuperscriptText(
                     base: fact.a,
@@ -28,6 +28,8 @@ struct ExplanationHeaderView: View {
                 numberStyle.numberText(operation.answer(for: fact))
                     .font(numberStyle.font(size: 28, weight: .semibold))
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(operation.accessibleFact(fact)) equals \(operation.answer(for: fact))")
         } else if operation == .sets {
             HStack(spacing: 4) {
                 Text("C(")

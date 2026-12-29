@@ -17,23 +17,32 @@ struct TablePracticeGridView: View {
     let onSelectFact: (MathFact) -> Void
 
     var body: some View {
-        MathGrid(
-            rows: rowValues, columns: columnValues, columnLengths: columnValues.map(columnLength),
-            corner: operation.gridSymbol, tint: operation.gridTint, numberStyle: numberStyle
-        ) { row, column in
-            let fact = MathFact(a: row, b: column)
-            let stats = statsByFact[FactKey(a: row, b: column)]
-            let label = Self.cellLabel(for: operation, fact: fact, answersShown: answersShown)
-            Button {
-                onSelectFact(fact)
-            } label: {
-                FactCell(label: label, status: stats, isInteractive: !answersShown)
+        if operation == .squares {
+            SquaresGrid(bases: rowValues, numberStyle: numberStyle) { base, prompt in
+                factButton(MathFact(a: base, b: 2), prompt: prompt)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(operation.accessibleFact(fact))
-            .accessibilityValue(Self.accessibleAnswer(label, stats: stats))
-            .accessibilityHint(answersShown ? "Show explanation" : "Enter an answer")
+        } else {
+            MathGrid(
+                rows: rowValues, columns: columnValues, columnLengths: columnValues.map(columnLength),
+                corner: operation.gridSymbol, tint: operation.gridTint, numberStyle: numberStyle
+            ) { row, column in
+                factButton(MathFact(a: row, b: column))
+            }
         }
+    }
+
+    private func factButton(_ fact: MathFact, prompt: Text? = nil) -> some View {
+        let stats = statsByFact[FactKey(a: fact.a, b: fact.b)]
+        let label = Self.cellLabel(for: operation, fact: fact, answersShown: answersShown)
+        return Button {
+            onSelectFact(fact)
+        } label: {
+            FactCell(label: label, status: stats, isInteractive: !answersShown, prompt: prompt)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(operation.accessibleFact(fact))
+        .accessibilityValue(Self.accessibleAnswer(label, stats: stats))
+        .accessibilityHint(answersShown ? "Show explanation" : "Enter an answer")
     }
 
     private func columnLength(_ column: Int) -> Int {
@@ -69,6 +78,7 @@ extension OperationType {
         case .addition: "\(fact.a) plus \(fact.b)"
         case .multiplication: "\(fact.a) times \(fact.b)"
         case .exponent: "\(fact.a) to the power of \(fact.b)"
+        case .squares: "\(fact.a) squared"
         case .sets: "\(fact.b + 1) choose \(fact.a)"
         }
     }
@@ -78,6 +88,7 @@ extension OperationType {
         case .addition: "+"
         case .multiplication: "×"
         case .exponent: "xⁿ"
+        case .squares: "x²"
         case .sets: "C"
         }
     }
@@ -87,6 +98,7 @@ extension OperationType {
         case .addition: .blue
         case .multiplication: .mint
         case .exponent: .indigo
+        case .squares: .purple
         case .sets: .orange
         }
     }

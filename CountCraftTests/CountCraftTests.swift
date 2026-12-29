@@ -34,6 +34,22 @@ struct CountCraftTests {
         #expect(OperationType.multiplication.axisValues(minValue: 0, maxValue: 40, step: 10) == [0, 10, 20, 30, 40])
     }
 
+    @Test func squaresCoverOneThroughOneHundredAndHideAnswersDuringPractice() {
+        let operation = OperationType.squares
+        #expect(operation.operandRange == 1...100)
+        for base in 1...100 {
+            let fact = MathFact(a: base, b: 2)
+            #expect(operation.supports(fact))
+            #expect(operation.answer(for: fact) == base * base)
+            #expect(TablePracticeGridView.cellLabel(for: operation, fact: fact, answersShown: false) == "?")
+            #expect(TablePracticeGridView.cellLabel(for: operation, fact: fact, answersShown: true)
+                    == NumberFormatting.string(from: base * base))
+        }
+        #expect(!operation.supports(MathFact(a: 0, b: 2)))
+        #expect(!operation.supports(MathFact(a: 101, b: 2)))
+        #expect(!operation.supports(MathFact(a: 10, b: 3)))
+    }
+
     @Test func operationAnswers() {
         let fact = MathFact(a: 7, b: 6)
 

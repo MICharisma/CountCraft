@@ -32,6 +32,45 @@ final class CountCraftUITests: XCTestCase {
     }
 
     @MainActor
+    func testSquaresShowNeighboringSquares() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["Squares"].firstMatch.tap()
+        app.buttons["1 squared"].tap()
+        XCTAssertTrue(app.staticTexts["1 times 1"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["Previous square"].isEnabled)
+        app.buttons["Next square"].tap()
+        XCTAssertTrue(app.staticTexts["2 times 2"].waitForExistence(timeout: 3))
+        app.buttons["Previous square"].tap()
+        XCTAssertTrue(app.staticTexts["1 times 1"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testSquaresPracticeReachesOneHundred() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-prefAxisMaxY-exponent", "5"]
+        app.launch()
+        app.buttons["Squares"].firstMatch.tap()
+        let last = app.buttons["100 squared"]
+        for _ in 0..<5 {
+            if last.exists && last.isHittable { break }
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue((last.value as? String)?.hasPrefix("10,000") == true)
+        app.buttons["Practice"].tap()
+        XCTAssertTrue(last.isHittable)
+        XCTAssertFalse((last.value as? String)?.contains("10,000") == true)
+        last.tap()
+        XCTAssertTrue(app.buttons["10,000"].waitForExistence(timeout: 3))
+        app.buttons["Show me how"].tap()
+        XCTAssertTrue(app.staticTexts["100 times 100"].waitForExistence(timeout: 3))
+        app.buttons["Try again"].tap()
+        app.buttons["10,000"].tap()
+        XCTAssertTrue(last.waitForExistence(timeout: 3))
+        XCTAssertTrue((last.value as? String)?.contains("Correct") == true)
+    }
+
+    @MainActor
     func testColorCodedDigitsKeepWholeAnswerAndHintLabels() {
         let app = XCUIApplication()
         app.launchArguments = [

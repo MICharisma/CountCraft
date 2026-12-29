@@ -11,15 +11,19 @@ struct FactCell: View {
     let label: String
     let status: FactStats?
     let isInteractive: Bool
+    var prompt: Text?
 
     var body: some View {
         ZStack(alignment: badgeAlignment) {
-            Text(label)
-                .padding(.horizontal, 4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .foregroundStyle(label == "∅" ? .secondary : .primary)
-                .background(backgroundColor)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+            VStack(spacing: 1) {
+                prompt
+                Text(label)
+                    .foregroundStyle(label == "∅" ? .secondary : .primary)
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(backgroundColor)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
 
             if let correct = status?.lastWasCorrect {
                 Image(systemName: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
@@ -47,6 +51,7 @@ struct FactCell: View {
     }
 
     private var badgeAlignment: Alignment {
+        if prompt != nil { return .topLeading }
         guard let status, !status.isMastered else { return .bottomTrailing }
         switch status.correct % 4 {
         case 1:

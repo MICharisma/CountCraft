@@ -2,6 +2,20 @@ import Testing
 @testable import CountCraft
 
 struct ReviewOperandTests {
+    @Test func reviewIncludesOneHundredSquaredAndSeparatesItFromExponents() {
+        let guess = PracticeGuess(
+            operation: .squares, difficulty: .medium, a: 100, b: 2,
+            correctAnswer: 10_000, userAnswer: 10_000, isCorrect: true,
+            inputMode: .freeEntry, answersShown: false, profile: nil
+        )
+        let review = ReviewGuessesViewModel(guesses: [guess])
+        #expect(review.filteredGuesses == [guess])
+        review.operationFilter = .exponent
+        #expect(review.filteredGuesses.isEmpty)
+        review.operationFilter = .squares
+        #expect(review.filteredGuesses == [guess])
+    }
+
     @Test func reviewIncludesLargeOperandsByDefaultAndAfterReset() {
         let guesses = [(40, 3), (3, 40)].map { a, b in
             PracticeGuess(
